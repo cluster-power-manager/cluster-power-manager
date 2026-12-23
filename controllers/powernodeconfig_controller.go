@@ -62,11 +62,6 @@ type PowerNodeConfigReconciler struct {
 func (r *PowerNodeConfigReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	logger := r.Log.WithValues("powernodeconfig", req.NamespacedName)
 
-	if req.Namespace != PowerNamespace {
-		logger.V(5).Info("ignoring resource outside power-manager namespace")
-		return ctrl.Result{}, nil
-	}
-
 	nodeName := r.NodeName
 	if nodeName == "" {
 		return ctrl.Result{}, ErrNodeNameNotSet
@@ -121,7 +116,7 @@ func (r *PowerNodeConfigReconciler) getMatchingPowerNodeConfigs(ctx context.Cont
 	}
 
 	configList := &powerv1alpha1.PowerNodeConfigList{}
-	if err := r.List(ctx, configList, client.InNamespace(PowerNamespace)); err != nil {
+	if err := r.List(ctx, configList); err != nil {
 		return nil, fmt.Errorf("failed to list PowerNodeConfigs: %w", err)
 	}
 
@@ -204,7 +199,7 @@ func (r *PowerNodeConfigReconciler) validatePowerNodeConfigProfiles(
 ) error {
 	// Validate the shared pool profile is marked as shared.
 	sharedProfile := &powerv1alpha1.PowerProfile{}
-	if err := r.Get(ctx, client.ObjectKey{Name: config.Spec.SharedPowerProfile, Namespace: PowerNamespace}, sharedProfile); err != nil {
+	if err := r.Get(ctx, client.ObjectKey{Name: config.Spec.SharedPowerProfile}, sharedProfile); err != nil {
 		if errors.IsNotFound(err) {
 			return fmt.Errorf("PowerProfile '%s' not found", config.Spec.SharedPowerProfile)
 		}
@@ -401,8 +396,7 @@ func (r *PowerNodeConfigReconciler) updatePowerNodeStatusPools(
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			CPUPools: cpuPools,
@@ -430,8 +424,7 @@ func (r *PowerNodeConfigReconciler) removePowerNodeStatusPools(ctx context.Conte
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			CPUPools: &powerv1alpha1.CPUPoolsStatus{
@@ -458,7 +451,7 @@ func (r *PowerNodeConfigReconciler) removePowerNodeStatusPools(ctx context.Conte
 // a full re-evaluation of all PowerNodeConfigs for this node.
 func (r *PowerNodeConfigReconciler) enqueuePowerNodeConfigReconcile(ctx context.Context, _ client.Object) []reconcile.Request {
 	configList := &powerv1alpha1.PowerNodeConfigList{}
-	if err := r.List(ctx, configList, client.InNamespace(PowerNamespace)); err != nil {
+	if err := r.List(ctx, configList); err != nil {
 		r.Log.Error(err, "failed to list PowerNodeConfigs")
 		return nil
 	}
@@ -467,8 +460,7 @@ func (r *PowerNodeConfigReconciler) enqueuePowerNodeConfigReconcile(ctx context.
 	}
 	return []reconcile.Request{{
 		NamespacedName: types.NamespacedName{
-			Name:      configList.Items[0].Name,
-			Namespace: configList.Items[0].Namespace,
+			Name: configList.Items[0].Name,
 		},
 	}}
 }
@@ -489,8 +481,7 @@ func (r *PowerNodeConfigReconciler) enqueueMatchingPowerNodeConfigReconcile(ctx 
 	}
 	return []reconcile.Request{{
 		NamespacedName: types.NamespacedName{
-			Name:      configs[0].Name,
-			Namespace: configs[0].Namespace,
+			Name: configs[0].Name,
 		},
 	}}
 }
@@ -499,7 +490,7 @@ func (r *PowerNodeConfigReconciler) enqueueMatchingPowerNodeConfigReconcile(ctx 
 // including validation details (e.g., non-shared profile) to help users diagnose misconfiguration.
 func (r *PowerNodeConfigReconciler) describeConflictingConfig(ctx context.Context, config *powerv1alpha1.PowerNodeConfig) string {
 	profile := &powerv1alpha1.PowerProfile{}
-	if err := r.Get(ctx, client.ObjectKey{Name: config.Spec.SharedPowerProfile, Namespace: PowerNamespace}, profile); err != nil {
+	if err := r.Get(ctx, client.ObjectKey{Name: config.Spec.SharedPowerProfile}, profile); err != nil {
 		if errors.IsNotFound(err) {
 			return fmt.Sprintf("conflicting PowerNodeConfig: %s (profile '%s' not found)", config.Name, config.Spec.SharedPowerProfile)
 		}

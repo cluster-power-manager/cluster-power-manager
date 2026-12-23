@@ -58,7 +58,7 @@ type PowerConfigReconciler struct {
 }
 
 // +kubebuilder:rbac:groups="",resources=nodes,verbs=get;list;watch,roleName=manager-role
-// +kubebuilder:rbac:groups=power.cluster-power-manager.github.io,resources=powerconfigs,verbs=get;list;watch;delete,roleName=manager-role
+// +kubebuilder:rbac:groups=power.cluster-power-manager.github.io,resources=powerconfigs,verbs=get;list;watch,roleName=manager-role
 // +kubebuilder:rbac:groups=power.cluster-power-manager.github.io,resources=powerconfigs/status,verbs=get;patch,roleName=manager-role
 // +kubebuilder:rbac:groups=power.cluster-power-manager.github.io,resources=powerprofiles,verbs=get;list;watch;delete,roleName=manager-role
 // +kubebuilder:rbac:groups=power.cluster-power-manager.github.io,resources=powernodestates,verbs=get;list;watch;create;delete,roleName=manager-role
@@ -67,12 +67,6 @@ type PowerConfigReconciler struct {
 func (r *PowerConfigReconciler) Reconcile(c context.Context, req ctrl.Request) (ctrl.Result, error) {
 	_ = context.Background()
 	logger := r.Log.WithValues("powerconfig", req.NamespacedName)
-
-	if req.Namespace != PowerNamespace {
-		err := fmt.Errorf("incorrect namespace")
-		logger.Error(err, "resource is not in the power-manager namespace, ignoring")
-		return ctrl.Result{}, err
-	}
 
 	configs := &powerv1alpha1.PowerConfigList{}
 	logger.V(5).Info("retrieving the power config list")
@@ -129,7 +123,7 @@ func (r *PowerConfigReconciler) Reconcile(c context.Context, req ctrl.Request) (
 				logger.V(5).Info("retrieving the power node-agent daemonSet")
 				err = r.Client.Get(c, client.ObjectKey{
 					Name:      NodeAgentDSName,
-					Namespace: PowerNamespace,
+					Namespace: powerv1alpha1.OperatorNamespace,
 				}, daemonSet)
 				if err != nil {
 					if !errors.IsNotFound(err) {
@@ -152,19 +146,9 @@ func (r *PowerConfigReconciler) Reconcile(c context.Context, req ctrl.Request) (
 		return ctrl.Result{}, err
 	}
 
-	if len(configs.Items) > 1 {
-		logger.V(5).Info("checking to make sure there is only one power config")
-		moreThanOneConfigError := errors.NewServiceUnavailable("cannot have more than one power config")
-		logger.Error(moreThanOneConfigError, "error reconciling the power config")
-
-		err = r.Client.Delete(c, config)
-		if err != nil {
-			logger.Error(err, "error deleting the power config")
-			return ctrl.Result{}, err
-		}
-
-		return ctrl.Result{}, nil
-	}
+	// No "more than one PowerConfig" check is needed: the CRD only allows the name
+	// "power-config", and cluster-scoped names are unique, so the API server
+	// rejects any second PowerConfig.
 
 	// Create power node-agent daemonSet
 	logger.V(5).Info("creating the power node-agent daemonSet")
@@ -192,8 +176,7 @@ func (r *PowerConfigReconciler) Reconcile(c context.Context, req ctrl.Request) (
 		powerNodeState := &powerv1alpha1.PowerNodeState{}
 		powerNodeStateName := PowerNodeStateName(node.Name)
 		err = r.Client.Get(c, client.ObjectKey{
-			Namespace: PowerNamespace,
-			Name:      powerNodeStateName,
+			Name: powerNodeStateName,
 		}, powerNodeState)
 
 		if err != nil {
@@ -201,8 +184,7 @@ func (r *PowerConfigReconciler) Reconcile(c context.Context, req ctrl.Request) (
 				logger.V(5).Info(fmt.Sprintf("creating the PowerNodeState CR %s", powerNodeStateName))
 				powerNodeState = &powerv1alpha1.PowerNodeState{
 					ObjectMeta: metav1.ObjectMeta{
-						Namespace: PowerNamespace,
-						Name:      powerNodeStateName,
+						Name: powerNodeStateName,
 					},
 				}
 
@@ -244,8 +226,7 @@ func (r *PowerConfigReconciler) applyNodeInfo(ctx context.Context, node *corev1.
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			NodeInfo: &powerv1alpha1.NodeInfo{
@@ -275,7 +256,7 @@ func (r *PowerConfigReconciler) createDaemonSetIfNotPresent(c context.Context, p
 
 	err = r.Client.Get(c, client.ObjectKey{
 		Name:      NodeAgentDSName,
-		Namespace: PowerNamespace,
+		Namespace: powerv1alpha1.OperatorNamespace,
 	}, daemonSet)
 	if err != nil {
 		if errors.IsNotFound(err) {

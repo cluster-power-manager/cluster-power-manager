@@ -57,7 +57,7 @@ func TestSSA_UncoreFieldManagerOwnership(t *testing.T) {
 
 	// Verify status was written.
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "uncore-config", pns.Status.Uncore.Name)
 	assert.Equal(t, "SysMin: 1200000, SysMax: 2400000", pns.Status.Uncore.Config)
@@ -94,7 +94,7 @@ func TestSSA_UncoreRemovalPrunesField(t *testing.T) {
 
 	// Verify the Uncore field was pruned while NodeInfo is preserved.
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns))
 	assert.Nil(t, pns.Status.Uncore, "Uncore field should be pruned after removal")
 	assert.NotNil(t, pns.Status.NodeInfo, "NodeInfo should be preserved as SSA anchor")
 }
@@ -120,7 +120,7 @@ func TestSSA_UncoreDoesNotInterfereWithOtherControllers(t *testing.T) {
 
 	// Verify both coexist — each controller owns its own fields.
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns))
 
 	// Profile should still be present.
 	require.Len(t, pns.Status.PowerProfiles, 1)
@@ -134,7 +134,7 @@ func TestSSA_UncoreDoesNotInterfereWithOtherControllers(t *testing.T) {
 	err = r.removeUncoreFromPowerNodeState(ctx, nodeName, &logger)
 	require.NoError(t, err)
 
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns))
 	assert.Nil(t, pns.Status.Uncore, "Uncore should be pruned")
 	require.Len(t, pns.Status.PowerProfiles, 1, "Profile should be preserved after uncore removal")
 	assert.Equal(t, "performance", pns.Status.PowerProfiles[0].Name)
@@ -162,7 +162,7 @@ func TestSSA_UncoreUpdateOverwritesPrevious(t *testing.T) {
 
 	// Verify the latest config is present.
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "config-b", pns.Status.Uncore.Name)
 	assert.Equal(t, "Package 0: Min 1300000, Max 2200000", pns.Status.Uncore.Config)
@@ -178,8 +178,7 @@ func TestSSA_UncoreUpdateOverwritesPrevious(t *testing.T) {
 func createEnvTestUncore(t *testing.T, cl client.Client, name string, spec powerv1alpha1.UncoreSpec, matchLabels map[string]string) {
 	u := &powerv1alpha1.Uncore{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: PowerNamespace,
+			Name: name,
 		},
 		Spec: spec,
 	}
@@ -195,8 +194,7 @@ func createEnvTestUncore(t *testing.T, cl client.Client, name string, spec power
 func deleteEnvTestUncore(t *testing.T, cl client.Client, name string) {
 	u := &powerv1alpha1.Uncore{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: PowerNamespace,
+			Name: name,
 		},
 	}
 	require.NoError(t, cl.Delete(context.TODO(), u))
@@ -240,13 +238,13 @@ func TestEnvTest_UncoreReconcile_SingleCR(t *testing.T) {
 	defer deleteEnvTestUncore(t, cl, "envtest-sys-uncore")
 
 	// Reconcile and verify.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-sys-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-sys-uncore"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2200000", "1400000"))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "envtest-sys-uncore", pns.Status.Uncore.Name)
 	assert.Equal(t, "SysMin: 1400000, SysMax: 2200000", pns.Status.Uncore.Config)
@@ -287,13 +285,13 @@ func TestEnvTest_UncoreReconcile_ConflictResolution(t *testing.T) {
 	defer deleteEnvTestUncore(t, cl, "envtest-conflict-b")
 
 	// Reconcile — either CR name triggers a full re-evaluation.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-conflict-a", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-conflict-a"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2200000", "1400000"))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	// Oldest (envtest-conflict-a) should win since there's no prior active config.
 	assert.Equal(t, "envtest-conflict-a", pns.Status.Uncore.Name)
@@ -328,20 +326,20 @@ func TestEnvTest_UncoreReconcile_Deletion(t *testing.T) {
 		map[string]string{"feature.node.kubernetes.io/uncore": "true"})
 
 	// Reconcile — status should be written.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-del-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-del-uncore"}})
 	require.NoError(t, err)
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2200000", "1400000"))
 
 	// Delete the Uncore CR and reconcile again.
 	deleteEnvTestUncore(t, cl, "envtest-del-uncore")
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-del-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-del-uncore"}})
 	require.NoError(t, err)
 
 	// Status should be cleaned up, NodeInfo preserved.
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	assert.Nil(t, pns.Status.Uncore, "Uncore status should be removed after CR deletion")
 	assert.NotNil(t, pns.Status.NodeInfo, "NodeInfo should be preserved")
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2400000", "1200000"))
@@ -376,10 +374,10 @@ func TestEnvTest_UncoreReconcile_NonMatchingThenMatch(t *testing.T) {
 	defer deleteEnvTestUncore(t, cl, "envtest-nomatch-uncore")
 
 	// Reconcile — no match, no status.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-nomatch-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-nomatch-uncore"}})
 	require.NoError(t, err)
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	assert.Nil(t, pns.Status.Uncore, "No uncore status should be written for non-matching node")
 
 	// Update node labels to match.
@@ -389,12 +387,12 @@ func TestEnvTest_UncoreReconcile_NonMatchingThenMatch(t *testing.T) {
 	require.NoError(t, cl.Update(context.TODO(), node))
 
 	// Reconcile again — now it should match.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-nomatch-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-nomatch-uncore"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2200000", "1400000"))
 
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore, "Uncore status should appear after labels match")
 	assert.Equal(t, "envtest-nomatch-uncore", pns.Status.Uncore.Name)
 }
@@ -428,13 +426,13 @@ func TestEnvTest_UncoreReconcile_LabelChangeRemovesMatch(t *testing.T) {
 	defer deleteEnvTestUncore(t, cl, "envtest-labeldrop-uncore")
 
 	// Reconcile — matches, status written.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-labeldrop-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-labeldrop-uncore"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2200000", "1400000"))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "envtest-labeldrop-uncore", pns.Status.Uncore.Name)
 
@@ -445,9 +443,9 @@ func TestEnvTest_UncoreReconcile_LabelChangeRemovesMatch(t *testing.T) {
 	require.NoError(t, cl.Update(context.TODO(), node))
 
 	// Reconcile again — no match, status should be cleaned up.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-labeldrop-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-labeldrop-uncore"}})
 	require.NoError(t, err)
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	assert.Nil(t, pns.Status.Uncore, "Uncore status should be removed after label change")
 	assert.NotNil(t, pns.Status.NodeInfo, "NodeInfo should be preserved")
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2400000", "1200000"))
@@ -485,14 +483,14 @@ func TestEnvTest_UncoreReconcile_DieTuning(t *testing.T) {
 	}, nil)
 	defer deleteEnvTestUncore(t, cl, "envtest-die-uncore")
 
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-die-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-die-uncore"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "01", fmt.Sprint(max), fmt.Sprint(min)))
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2400000", "1200000"))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "Package 0 Die 1: Min 1300000, Max 2200000", pns.Status.Uncore.Config)
 }
@@ -528,14 +526,14 @@ func TestEnvTest_UncoreReconcile_PackageTuning(t *testing.T) {
 	}, nil)
 	defer deleteEnvTestUncore(t, cl, "envtest-pkg-uncore")
 
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-pkg-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-pkg-uncore"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", fmt.Sprint(max), fmt.Sprint(min)))
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "01", fmt.Sprint(max), fmt.Sprint(min)))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "Package 0: Min 1400000, Max 2200000", pns.Status.Uncore.Config)
 }
@@ -566,13 +564,13 @@ func TestEnvTest_UncoreReconcile_EmptySelectorMatchesAll(t *testing.T) {
 	createEnvTestUncore(t, cl, "envtest-global-uncore", powerv1alpha1.UncoreSpec{SysMin: &sysMin, SysMax: &sysMax}, nil)
 	defer deleteEnvTestUncore(t, cl, "envtest-global-uncore")
 
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-global-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-global-uncore"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", fmt.Sprint(sysMax), fmt.Sprint(sysMin)))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "envtest-global-uncore", pns.Status.Uncore.Name)
 }
@@ -604,13 +602,13 @@ func TestEnvTest_UncoreReconcile_StickyActiveConfig(t *testing.T) {
 	createEnvTestUncore(t, cl, "envtest-sticky-a", powerv1alpha1.UncoreSpec{SysMin: &sysMin, SysMax: &sysMax}, nil)
 	defer deleteEnvTestUncore(t, cl, "envtest-sticky-a")
 
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-sticky-a", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-sticky-a"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", fmt.Sprint(sysMax), fmt.Sprint(sysMin)))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "envtest-sticky-a", pns.Status.Uncore.Name)
 
@@ -618,11 +616,11 @@ func TestEnvTest_UncoreReconcile_StickyActiveConfig(t *testing.T) {
 	createEnvTestUncore(t, cl, "envtest-sticky-b", powerv1alpha1.UncoreSpec{SysMin: &sysMin, SysMax: &sysMax}, nil)
 	defer deleteEnvTestUncore(t, cl, "envtest-sticky-b")
 
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-sticky-b", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-sticky-b"}})
 	require.NoError(t, err)
 
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", fmt.Sprint(sysMax), fmt.Sprint(sysMin)))
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "envtest-sticky-a", pns.Status.Uncore.Name, "Active config should stick")
 	assert.NotEmpty(t, pns.Status.Uncore.Errors, "Conflict error should be reported")
@@ -654,18 +652,18 @@ func TestEnvTest_UncoreReconcile_UpdateActiveConfig(t *testing.T) {
 	createEnvTestUncore(t, cl, "envtest-update-uncore", powerv1alpha1.UncoreSpec{SysMin: &sysMin, SysMax: &sysMax}, nil)
 	defer deleteEnvTestUncore(t, cl, "envtest-update-uncore")
 
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-update-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-update-uncore"}})
 	require.NoError(t, err)
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2200000", "1400000"))
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "SysMin: 1400000, SysMax: 2200000", pns.Status.Uncore.Config)
 
 	// Update the Uncore CR with new frequency values.
 	uncore := &powerv1alpha1.Uncore{}
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: "envtest-update-uncore", Namespace: PowerNamespace}, uncore))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: "envtest-update-uncore"}, uncore))
 	newMin := uint(1300000)
 	newMax := uint(2100000)
 	uncore.Spec.SysMin = &newMin
@@ -673,11 +671,11 @@ func TestEnvTest_UncoreReconcile_UpdateActiveConfig(t *testing.T) {
 	require.NoError(t, cl.Update(context.TODO(), uncore))
 
 	// Reconcile again — new values should be applied.
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-update-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "envtest-update-uncore"}})
 	require.NoError(t, err)
 	require.NoError(t, checkUncoreValues("testing/cpus", "00", "00", "2100000", "1300000"))
 
-	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns))
+	require.NoError(t, cl.Get(context.TODO(), client.ObjectKey{Name: pnsName}, pns))
 	require.NotNil(t, pns.Status.Uncore)
 	assert.Equal(t, "SysMin: 1300000, SysMax: 2100000", pns.Status.Uncore.Config)
 }

@@ -537,6 +537,13 @@ Running any OLM target without `OCP=true` will produce an error.
 
 ## Components
 
+> **Note:** All Cluster Power Manager custom resources (`PowerConfig`, `PowerProfile`, `PowerNodeConfig`, `Uncore` and
+> `PowerNodeState`) are **cluster-scoped**. Create them without a namespace. They control privileged, node-level
+> behaviour (the node agent DaemonSet, CPU frequency, C-states and uncore frequency), so only cluster administrators
+> should be allowed to create or modify them. Namespace-level RoleBindings cannot grant access to them. The operator's
+> own workloads (the controller manager Deployment and the node agent DaemonSet) still run in the `power-manager`
+> namespace.
+
 ### Power Optimization Library
 
 The [Power Optimization Library](./internal/power) takes the desired configuration
@@ -565,8 +572,8 @@ extended resources that can be requested in the PodSpec. The Kubelet can then ke
 The extended resources can control how many cores on the system can be run at a higher frequency and help avoid hitting
 the heat threshold which would limit frequencies.
 
-**Note**: Only one `PowerConfig` can be present in a cluster. The Config Controller will ignore and delete any subsequent
-PowerConfigs created after the first.
+**Note**: Only one `PowerConfig` can exist in a cluster, and it must be named `power-config`. The API server rejects a
+`PowerConfig` with any other name, or a second one.
 
 **Example:**
 
@@ -575,7 +582,6 @@ apiVersion: "power.cluster-power-manager.github.io/v1alpha1"
 kind: PowerConfig
 metadata:
   name: power-config
-  namespace: power-manager
 spec:
   powerNodeSelector:
     feature.node.kubernetes.io/power-node: "true"
@@ -604,7 +610,6 @@ apiVersion: "power.cluster-power-manager.github.io/v1alpha1"
 kind: PowerNodeConfig
 metadata:
   name: shared-example-config
-  namespace: power-manager
 spec:
   sharedPowerProfile: shared
   nodeSelector:
@@ -735,7 +740,6 @@ apiVersion: power.cluster-power-manager.github.io/v1alpha1
 kind: PowerNodeState
 metadata:
   name: example-node-power-state
-  namespace: power-manager
 spec: {}
 status:
   cpuPools:
@@ -890,7 +894,7 @@ status:
     At this point, the cluster will contain the PowerProfiles you created:
 
     ```console
-    # kubectl get powerprofiles -n power-manager
+    # kubectl get powerprofiles
     NAME                          AGE
     performance                   59m
     shared-example                60m

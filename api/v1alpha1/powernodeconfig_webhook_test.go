@@ -27,14 +27,14 @@ import (
 
 func testPowerProfile(name string, shared bool) *PowerProfile {
 	return &PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: testNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: name},
 		Spec:       PowerProfileSpec{Shared: shared},
 	}
 }
 
 func testPowerNodeConfig(name string, sharedProfile string, matchLabels map[string]string, reserved []ReservedSpec) *PowerNodeConfig {
 	pnc := &PowerNodeConfig{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: testNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: name},
 		Spec: PowerNodeConfigSpec{
 			SharedPowerProfile: sharedProfile,
 			ReservedCPUs:       reserved,
@@ -102,7 +102,7 @@ func TestValidateReservedCPUDisjoint(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			v := &powerNodeConfigValidator{Client: newFakeClient(), Namespace: testNamespace}
+			v := &powerNodeConfigValidator{Client: newFakeClient()}
 			errs := v.validateReservedCPUDisjoint(tc.reserved)
 			if tc.wantErr {
 				require.NotEmpty(t, errs)
@@ -164,7 +164,7 @@ func TestValidateProfiles(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			v := &powerNodeConfigValidator{Client: newFakeClient(tc.objs...), Namespace: testNamespace}
+			v := &powerNodeConfigValidator{Client: newFakeClient(tc.objs...)}
 			errs := v.validatePowerProfiles(context.TODO(), tc.config)
 			if tc.wantErr {
 				require.NotEmpty(t, errs)

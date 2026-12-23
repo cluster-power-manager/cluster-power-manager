@@ -39,10 +39,18 @@ type PowerConfigStatus struct {
 	StatusErrors `json:",inline,omitempty"`
 }
 
-// +kubebuilder:object:root=true
-// +kubebuilder:subresource:status
+// PowerConfigName is the only allowed name for a PowerConfig. PowerConfig is a
+// cluster-scoped singleton: names are unique cluster-wide, so allowing a single
+// name means the API server rejects any second PowerConfig.
+const PowerConfigName = "power-config"
 
-// PowerConfig is the Schema for the powerconfigs API
+// +kubebuilder:object:root=true
+// +kubebuilder:resource:scope=Cluster
+// +kubebuilder:subresource:status
+// +kubebuilder:validation:XValidation:rule="self.metadata.name == 'power-config'",message="only one PowerConfig is allowed and it must be named 'power-config'"
+
+// PowerConfig is the Schema for the powerconfigs API.
+// It is a cluster-wide singleton and must be named "power-config".
 type PowerConfig struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

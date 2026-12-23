@@ -22,7 +22,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/apimachinery/pkg/util/validation/field"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -42,8 +41,7 @@ var powerprofilelog = logf.Log.WithName("powerprofile-webhook")
 
 // powerProfileValidator implements admission.Validator for PowerProfile.
 type powerProfileValidator struct {
-	Client    client.Client
-	Namespace string
+	Client client.Client
 }
 
 // SetupPowerProfileWebhookWithManager registers the validating webhook for PowerProfile.
@@ -54,7 +52,7 @@ func SetupPowerProfileWebhookWithManager(mgr ctrl.Manager) error {
 	}
 
 	return ctrl.NewWebhookManagedBy(mgr, &PowerProfile{}).
-		WithValidator(&powerProfileValidator{Client: mgr.GetClient(), Namespace: GetCPMNamespace()}).
+		WithValidator(&powerProfileValidator{Client: mgr.GetClient()}).
 		Complete()
 }
 
@@ -84,11 +82,6 @@ var _ admission.Validator[*PowerProfile] = &powerProfileValidator{}
 // ValidateCreate implements admission.Validator.
 func (v *powerProfileValidator) ValidateCreate(ctx context.Context, profile *PowerProfile) (admission.Warnings, error) {
 	powerprofilelog.Info("validating create", "name", profile.Name)
-	if err := validateNamespace(profile.Namespace, v.Namespace, "PowerProfile"); err != nil {
-		return nil, apierrors.NewInvalid(
-			schema.GroupKind{Group: GroupVersion.Group, Kind: "PowerProfile"},
-			profile.Name, field.ErrorList{err})
-	}
 	return nil, nil
 }
 
@@ -131,7 +124,7 @@ func (v *powerProfileValidator) ValidateDelete(ctx context.Context, profile *Pow
 // When sharedOnly is true, only sharedPowerProfile references are checked.
 func (v *powerProfileValidator) validatePowerNodeConfigReferences(ctx context.Context, profile *PowerProfile, sharedOnly bool) error {
 	list := &PowerNodeConfigList{}
-	if err := v.Client.List(ctx, list, client.InNamespace(v.Namespace)); err != nil {
+	if err := v.Client.List(ctx, list); err != nil {
 		return fmt.Errorf("listing PowerNodeConfigs: %w", err)
 	}
 

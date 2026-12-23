@@ -12,12 +12,14 @@ spec:
     listKind: PowerConfigList
     plural: powerconfigs
     singular: powerconfig
-  scope: Namespaced
+  scope: Cluster
   versions:
   - name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: PowerConfig is the Schema for the powerconfigs API
+        description: |-
+          PowerConfig is the Schema for the powerconfigs API.
+          It is a cluster-wide singleton and must be named "power-config".
         properties:
           apiVersion:
             description: |-
@@ -60,6 +62,9 @@ spec:
                 type: array
             type: object
         type: object
+        x-kubernetes-validations:
+        - message: only one PowerConfig is allowed and it must be named 'power-config'
+          rule: self.metadata.name == 'power-config'
     served: true
     storage: true
     subresources:

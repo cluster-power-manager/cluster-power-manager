@@ -28,7 +28,7 @@ func uintPtr(v uint) *uint { return &v }
 
 func testUncore(name string, spec UncoreSpec) *Uncore {
 	return &Uncore{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: testNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: name},
 		Spec:       spec,
 	}
 }
@@ -80,7 +80,7 @@ func TestUncoreValidation_SystemWide(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			v := &uncoreValidator{Client: newFakeClient(), Namespace: testNamespace}
+			v := &uncoreValidator{Client: newFakeClient()}
 			uncore := testUncore("test", UncoreSpec{SysMin: tc.sysMin, SysMax: tc.sysMax})
 			_, err := v.validateCreateOrUpdate(context.TODO(), uncore)
 			if tc.wantErr {
@@ -246,7 +246,7 @@ func TestUncoreConflictDetection(t *testing.T) {
 			objs := make([]client.Object, 0, len(tc.existing)+len(tc.nodes))
 			objs = append(objs, tc.existing...)
 			objs = append(objs, tc.nodes...)
-			v := &uncoreValidator{Client: newFakeClient(objs...), Namespace: testNamespace}
+			v := &uncoreValidator{Client: newFakeClient(objs...)}
 			errs := v.validateNodeSelectorConflicts(context.TODO(), tc.uncore)
 			if tc.wantErr {
 				require.NotEmpty(t, errs)

@@ -17,9 +17,9 @@ rules:
   - power.cluster-power-manager.github.io
   resources:
   - powerconfigs
-  - powerprofiles
+  - powernodeconfigs
+  - uncores
   verbs:
-  - delete
   - get
   - list
   - watch
@@ -34,18 +34,18 @@ rules:
 - apiGroups:
   - power.cluster-power-manager.github.io
   resources:
-  - powernodeconfigs
-  - uncores
+  - powernodestates
   verbs:
+  - create
+  - delete
   - get
   - list
   - watch
 - apiGroups:
   - power.cluster-power-manager.github.io
   resources:
-  - powernodestates
+  - powerprofiles
   verbs:
-  - create
   - delete
   - get
   - list

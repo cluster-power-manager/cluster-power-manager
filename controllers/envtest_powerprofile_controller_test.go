@@ -46,7 +46,7 @@ func TestSSA_ProfileFieldManagerOwnership(t *testing.T) {
 
 	// Both profiles should coexist.
 	pns := &powerv1alpha1.PowerNodeState{}
-	err = cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns)
+	err = cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns)
 	require.NoError(t, err)
 
 	assert.Len(t, pns.Status.PowerProfiles, 2, "both profiles should be present")
@@ -86,7 +86,7 @@ func TestSSA_ProfileRemovalPreservesOtherProfiles(t *testing.T) {
 
 	// Only profile 2 should remain.
 	pns := &powerv1alpha1.PowerNodeState{}
-	err = cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns)
+	err = cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns)
 	require.NoError(t, err)
 
 	assert.Len(t, pns.Status.PowerProfiles, 1, "only balance-power should remain")
@@ -112,7 +112,7 @@ func TestSSA_ProfileUpdatePreservesEntry(t *testing.T) {
 	require.NoError(t, err)
 
 	pns := &powerv1alpha1.PowerNodeState{}
-	err = cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns)
+	err = cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns)
 	require.NoError(t, err)
 
 	assert.Len(t, pns.Status.PowerProfiles, 1)
@@ -144,7 +144,7 @@ func TestSSA_RemoveLastProfileDoesNotFailWithEmptyStatus(t *testing.T) {
 
 	// Verify the profile was removed.
 	pns := &powerv1alpha1.PowerNodeState{}
-	err = cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns)
+	err = cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns)
 	require.NoError(t, err)
 	assert.Empty(t, pns.Status.PowerProfiles, "profiles should be empty after removing last one")
 

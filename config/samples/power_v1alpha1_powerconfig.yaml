@@ -8,7 +8,6 @@ metadata:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/created-by: cluster-power-manager
   name: power-config
-  namespace: power-manager
 spec:
   powerNodeSelector:
     # Add labels here for the Nodes you want the PowerNodeAgent to be applied to

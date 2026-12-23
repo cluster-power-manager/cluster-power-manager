@@ -69,7 +69,7 @@ func TestMain(m *testing.M) {
 	}
 
 	// Create the test namespace.
-	ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: PowerNamespace}}
+	ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: testNamespace}}
 	_ = cl.Create(context.TODO(), ns)
 
 	envTestClient = cl
@@ -111,7 +111,7 @@ func newEnvTestClient(t *testing.T, cfg *rest.Config) client.Client {
 	require.NoError(t, err)
 
 	// Create the test namespace.
-	ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: PowerNamespace}}
+	ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: testNamespace}}
 	_ = cl.Create(context.TODO(), ns)
 
 	return cl
@@ -179,8 +179,7 @@ func createTestPowerNodeState(t *testing.T, cl client.Client, name string) {
 	t.Helper()
 	pns := &powerv1alpha1.PowerNodeState{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: PowerNamespace,
+			Name: name,
 		},
 	}
 	require.NoError(t, cl.Create(context.TODO(), pns))
@@ -197,8 +196,7 @@ func applyNodeInfo(t *testing.T, cl client.Client, pnsName string) {
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      pnsName,
-			Namespace: PowerNamespace,
+			Name: pnsName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			NodeInfo: &powerv1alpha1.NodeInfo{
@@ -216,8 +214,7 @@ func deleteTestPowerNodeState(t *testing.T, cl client.Client, name string) {
 	t.Helper()
 	pns := &powerv1alpha1.PowerNodeState{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: PowerNamespace,
+			Name: name,
 		},
 	}
 	err := cl.Delete(context.TODO(), pns)
@@ -229,7 +226,7 @@ func deleteTestPowerNodeState(t *testing.T, cl client.Client, name string) {
 // newTestPowerProfile creates a PowerProfile for testing.
 func newTestPowerProfile(name string, shared bool) *powerv1alpha1.PowerProfile {
 	return &powerv1alpha1.PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: name},
 		Spec:       powerv1alpha1.PowerProfileSpec{Shared: shared},
 	}
 }
@@ -251,8 +248,7 @@ func createTestPowerNodeConfig(t *testing.T, cl client.Client, name string, shar
 	t.Helper()
 	config := &powerv1alpha1.PowerNodeConfig{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: PowerNamespace,
+			Name: name,
 		},
 		Spec: powerv1alpha1.PowerNodeConfigSpec{
 			SharedPowerProfile: sharedProfile,

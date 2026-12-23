@@ -48,6 +48,7 @@ type UncoreStatus struct {
 }
 
 //+kubebuilder:object:root=true
+//+kubebuilder:resource:scope=Cluster
 //+kubebuilder:subresource:status
 
 // Uncore is the Schema for the uncores API

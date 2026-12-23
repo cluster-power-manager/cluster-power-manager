@@ -61,12 +61,11 @@ func TestPowerConfig_Reconcile_Creation(t *testing.T) {
 		{
 			testCase:   "basic config creation",
 			nodeName:   "TestNode",
-			configName: "test-config",
+			configName: powerv1alpha1.PowerConfigName,
 			clientObjs: []client.Object{
 				&powerv1alpha1.PowerConfig{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "test-config",
-						Namespace: PowerNamespace,
+						Name: powerv1alpha1.PowerConfigName,
 					},
 					Spec: powerv1alpha1.PowerConfigSpec{
 						PowerNodeSelector: map[string]string{
@@ -102,8 +101,7 @@ func TestPowerConfig_Reconcile_Creation(t *testing.T) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.configName,
-				Namespace: PowerNamespace,
+				Name: tc.configName,
 			},
 		}
 
@@ -116,7 +114,7 @@ func TestPowerConfig_Reconcile_Creation(t *testing.T) {
 		ds := &appsv1.DaemonSet{}
 		err = r.Client.Get(context.TODO(), client.ObjectKey{
 			Name:      NodeAgentDSName,
-			Namespace: PowerNamespace,
+			Namespace: powerv1alpha1.OperatorNamespace,
 		}, ds)
 		if err != nil {
 			t.Errorf("%s failed: expected daemonSet '%s' to have been created", tc.testCase, NodeAgentDSName)
@@ -125,8 +123,7 @@ func TestPowerConfig_Reconcile_Creation(t *testing.T) {
 		powerNodeState := &powerv1alpha1.PowerNodeState{}
 		powerNodeStateName := fmt.Sprintf("%s-power-state", tc.nodeName)
 		err = r.Client.Get(context.TODO(), client.ObjectKey{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		}, powerNodeState)
 		if err != nil {
 			t.Errorf("%s failed: expected PowerNodeState '%s' to have been created", tc.testCase, powerNodeStateName)
@@ -168,7 +165,7 @@ func TestPowerConfigDaemonSet(t *testing.T) {
 				}
 
 				daemonSet := &appsv1.DaemonSet{}
-				if err := r.Client.Get(context.Background(), client.ObjectKey{Name: NodeAgentDSName, Namespace: PowerNamespace}, daemonSet); err != nil {
+				if err := r.Client.Get(context.Background(), client.ObjectKey{Name: NodeAgentDSName, Namespace: powerv1alpha1.OperatorNamespace}, daemonSet); err != nil {
 					t.Fatal(err)
 				}
 				container := findNodeAgentContainer(daemonSet.Spec.Template.Spec.Containers)
@@ -199,7 +196,7 @@ func TestPowerConfigDaemonSet(t *testing.T) {
 		}
 
 		updated := &appsv1.DaemonSet{}
-		if err := r.Client.Get(context.Background(), client.ObjectKey{Name: NodeAgentDSName, Namespace: PowerNamespace}, updated); err != nil {
+		if err := r.Client.Get(context.Background(), client.ObjectKey{Name: NodeAgentDSName, Namespace: powerv1alpha1.OperatorNamespace}, updated); err != nil {
 			t.Fatal(err)
 		}
 		container := findNodeAgentContainer(updated.Spec.Template.Spec.Containers)
@@ -219,7 +216,7 @@ func TestPowerConfigDaemonSet(t *testing.T) {
 		})
 
 		t.Run("existing DaemonSet", func(t *testing.T) {
-			existing := &appsv1.DaemonSet{ObjectMeta: metav1.ObjectMeta{Name: NodeAgentDSName, Namespace: PowerNamespace}}
+			existing := &appsv1.DaemonSet{ObjectMeta: metav1.ObjectMeta{Name: NodeAgentDSName, Namespace: powerv1alpha1.OperatorNamespace}}
 			r, err := createConfigReconcilerObject([]client.Object{existing})
 			if err != nil {
 				t.Fatal(err)
@@ -243,7 +240,7 @@ func TestPowerConfig_Reconcile_Deletion(t *testing.T) {
 		{
 			testCase:   "Test Case 1",
 			nodeName:   "TestNode",
-			configName: "test-config",
+			configName: powerv1alpha1.PowerConfigName,
 			clientObjs: []client.Object{
 				&corev1.Node{
 					ObjectMeta: metav1.ObjectMeta{
@@ -260,8 +257,7 @@ func TestPowerConfig_Reconcile_Deletion(t *testing.T) {
 				},
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -273,14 +269,13 @@ func TestPowerConfig_Reconcile_Deletion(t *testing.T) {
 				},
 				&powerv1alpha1.PowerNodeState{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "TestNode-power-state",
-						Namespace: PowerNamespace,
+						Name: "TestNode-power-state",
 					},
 				},
 				&appsv1.DaemonSet{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      NodeAgentDSName,
-						Namespace: PowerNamespace,
+						Namespace: powerv1alpha1.OperatorNamespace,
 					},
 				},
 			},
@@ -299,8 +294,7 @@ func TestPowerConfig_Reconcile_Deletion(t *testing.T) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.configName,
-				Namespace: PowerNamespace,
+				Name: tc.configName,
 			},
 		}
 
@@ -335,7 +329,7 @@ func TestPowerConfig_Reconcile_Deletion(t *testing.T) {
 		ds := &appsv1.DaemonSet{}
 		err = r.Client.Get(context.TODO(), client.ObjectKey{
 			Name:      NodeAgentDSName,
-			Namespace: PowerNamespace,
+			Namespace: powerv1alpha1.OperatorNamespace,
 		}, ds)
 		if err == nil {
 			t.Errorf("%s failed: expected daemonSet '%s' to have been deleted", tc.testCase, NodeAgentDSName)
@@ -350,8 +344,7 @@ func FuzzPowerConfigController(f *testing.F) {
 		clientObjs := []client.Object{
 			&powerv1alpha1.PowerConfig{
 				ObjectMeta: metav1.ObjectMeta{
-					Name:      name,
-					Namespace: PowerNamespace,
+					Name: name,
 				},
 				Spec: powerv1alpha1.PowerConfigSpec{
 					PowerNodeSelector: map[string]string{
@@ -378,8 +371,7 @@ func FuzzPowerConfigController(f *testing.F) {
 		assert.Nil(t, err)
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      name,
-				Namespace: PowerNamespace,
+				Name: name,
 			},
 		}
 

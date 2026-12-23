@@ -17,3 +17,11 @@ resources:
   # - namespace.yaml
   - uncore_editor_role.yaml
   - uncore_viewer_role.yaml
+  - powerconfig_editor_role.yaml
+  - powerconfig_viewer_role.yaml
+  - powerprofile_editor_role.yaml
+  - powerprofile_viewer_role.yaml
+  - powernodeconfig_editor_role.yaml
+  - powernodeconfig_viewer_role.yaml
+  - powernodestate_editor_role.yaml
+  - powernodestate_viewer_role.yaml

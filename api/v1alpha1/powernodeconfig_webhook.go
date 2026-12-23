@@ -37,14 +37,13 @@ var powernodeconfiglog = logf.Log.WithName("powernodeconfig-webhook")
 
 // powerNodeConfigValidator implements admission.Validator for PowerNodeConfig.
 type powerNodeConfigValidator struct {
-	Client    client.Client
-	Namespace string
+	Client client.Client
 }
 
 // SetupPowerNodeConfigWebhookWithManager registers the validating webhook for PowerNodeConfig.
 func SetupPowerNodeConfigWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr, &PowerNodeConfig{}).
-		WithValidator(&powerNodeConfigValidator{Client: mgr.GetClient(), Namespace: GetCPMNamespace()}).
+		WithValidator(&powerNodeConfigValidator{Client: mgr.GetClient()}).
 		Complete()
 }
 
@@ -53,11 +52,6 @@ var _ admission.Validator[*PowerNodeConfig] = &powerNodeConfigValidator{}
 // ValidateCreate implements admission.Validator.
 func (v *powerNodeConfigValidator) ValidateCreate(ctx context.Context, config *PowerNodeConfig) (admission.Warnings, error) {
 	powernodeconfiglog.Info("validating create", "name", config.Name)
-	if err := validateNamespace(config.Namespace, v.Namespace, "PowerNodeConfig"); err != nil {
-		return nil, apierrors.NewInvalid(
-			schema.GroupKind{Group: GroupVersion.Group, Kind: "PowerNodeConfig"},
-			config.Name, field.ErrorList{err})
-	}
 	return v.validateCreateOrUpdate(ctx, config)
 }
 
@@ -114,7 +108,7 @@ func (v *powerNodeConfigValidator) validatePowerProfiles(ctx context.Context, co
 	reservedFld := field.NewPath("spec", "reservedCPUs")
 
 	sharedProfile := &PowerProfile{}
-	sharedKey := client.ObjectKey{Name: config.Spec.SharedPowerProfile, Namespace: v.Namespace}
+	sharedKey := client.ObjectKey{Name: config.Spec.SharedPowerProfile}
 	if err := v.Client.Get(ctx, sharedKey, sharedProfile); err != nil {
 		if apierrors.IsNotFound(err) {
 			allErrs = append(allErrs, field.NotFound(sharedFld, config.Spec.SharedPowerProfile))
@@ -130,7 +124,7 @@ func (v *powerNodeConfigValidator) validatePowerProfiles(ctx context.Context, co
 
 	for i, rc := range config.Spec.ReservedCPUs {
 		profile := &PowerProfile{}
-		key := client.ObjectKey{Name: rc.PowerProfile, Namespace: v.Namespace}
+		key := client.ObjectKey{Name: rc.PowerProfile}
 		if err := v.Client.Get(ctx, key, profile); err != nil {
 			if apierrors.IsNotFound(err) {
 				allErrs = append(allErrs, field.NotFound(reservedFld.Index(i).Child("powerProfile"), rc.PowerProfile))
@@ -145,7 +139,7 @@ func (v *powerNodeConfigValidator) validatePowerProfiles(ctx context.Context, co
 // validateNodeSelectorConflicts lists all PowerNodeConfigs and checks for nodeSelector overlap.
 func (v *powerNodeConfigValidator) validateNodeSelectorConflicts(ctx context.Context, config *PowerNodeConfig) field.ErrorList {
 	list := &PowerNodeConfigList{}
-	if err := v.Client.List(ctx, list, client.InNamespace(v.Namespace)); err != nil {
+	if err := v.Client.List(ctx, list); err != nil {
 		return field.ErrorList{field.InternalError(field.NewPath("spec", "nodeSelector"), err)}
 	}
 

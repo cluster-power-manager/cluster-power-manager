@@ -16,7 +16,6 @@ package v1alpha1
 
 import (
 	"context"
-	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -28,7 +27,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
-const testNamespace = "power-manager"
+// testPodNamespace is the namespace for test pods. The power CRs are cluster-scoped.
+const testPodNamespace = "power-manager"
 
 func newFakeClient(objs ...client.Object) client.Client {
 	scheme := runtime.NewScheme()
@@ -59,39 +59,6 @@ func nodeSelectorMixed(matchLabels map[string]string, exprs []metav1.LabelSelect
 			MatchLabels:      matchLabels,
 			MatchExpressions: exprs,
 		},
-	}
-}
-
-func TestValidateNamespace(t *testing.T) {
-	tests := []struct {
-		name      string
-		namespace string
-		wantErr   bool
-		errMsg    string
-	}{
-		{
-			name:      "correct namespace - no error",
-			namespace: testNamespace,
-		},
-		{
-			name:      "wrong namespace - error",
-			namespace: "other-ns",
-			wantErr:   true,
-			errMsg:    fmt.Sprintf("must be created in namespace %q", testNamespace),
-		},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			err := validateNamespace(tc.namespace, testNamespace, "TestResource")
-			if tc.wantErr {
-				require.NotNil(t, err)
-				assert.Contains(t, err.Detail, tc.errMsg)
-				assert.Equal(t, "metadata.namespace", err.Field)
-			} else {
-				assert.Nil(t, err)
-			}
-		})
 	}
 }
 

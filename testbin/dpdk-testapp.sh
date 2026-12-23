@@ -72,7 +72,7 @@ function wait_for_container_cpus {
             exit 1
         fi
         local raw
-        raw=$("$KUBE_CLI" get powernodestate "${node}-power-state" -n power-manager -o \
+        raw=$("$KUBE_CLI" get powernodestate "${node}-power-state" -o \
             jsonpath="{range .status.cpuPools.exclusive[?(@.pod==\"${pod_name}\")]}{range .powerContainers[?(@.name==\"${container_name}\")]}{.cpuIDs}{end}{end}" 2>/dev/null)
         if [ -n "$raw" ]; then
             cpus=$(expand_cpu_ranges "$(echo "$raw" | tr -d '[] ')")

@@ -15,13 +15,12 @@ metadata:
               "app.kubernetes.io/name": "PowerConfig",
               "app.kubernetes.io/part-of": "cluster-power-manager"
             },
-            "name": "power-config",
-            "namespace": "power-manager"
+            "name": "power-config"
           },
           "spec": {
             "powerNodeSelector": {
               "feature.node.kubernetes.io/power-node": "true"
-            },
+            }
           }
         },
         {
@@ -35,8 +34,7 @@ metadata:
               "app.kubernetes.io/name": "PowerProfile",
               "app.kubernetes.io/part-of": "cluster-power-manager"
             },
-            "name": "shared",
-            "namespace": "power-manager"
+            "name": "shared"
           },
           "spec": {
             "cstates": {
@@ -66,8 +64,7 @@ metadata:
               "app.kubernetes.io/name": "Uncore",
               "app.kubernetes.io/part-of": "cluster-power-manager"
             },
-            "name": "\u003cNODE_NAME\u003e",
-            "namespace": "power-manager"
+            "name": "\u003cNODE_NAME\u003e"
           },
           "spec": {
             "dieSelector": [
@@ -84,13 +81,16 @@ metadata:
         }
       ]
     capabilities: Basic Install
+    operatorframework.io/suggested-namespace: power-manager
   name: cluster-power-manager.v0.0.1
   namespace: power-manager
 spec:
   apiservicedefinitions: {}
   customresourcedefinitions:
     owned:
-    - description: PowerConfig is the Schema for the powerconfigs API
+    - description: |-
+        PowerConfig is the Schema for the powerconfigs API.
+        It is a cluster-wide singleton and must be named "power-config".
       displayName: Power Config
       kind: PowerConfig
       name: powerconfigs.power.cluster-power-manager.github.io

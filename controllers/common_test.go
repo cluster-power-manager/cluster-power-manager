@@ -93,8 +93,7 @@ func Test_addPowerNodeStatusProfileEntry(t *testing.T) {
 
 	defaultProfile := &powerv1alpha1.PowerProfile{
 		ObjectMeta: v1.ObjectMeta{
-			Name:      "test-profile",
-			Namespace: PowerNamespace,
+			Name: "test-profile",
 		},
 		Spec: powerv1alpha1.PowerProfileSpec{
 			PStates: powerv1alpha1.PStatesConfig{
@@ -161,7 +160,7 @@ func Test_addPowerNodeStatusProfileEntry(t *testing.T) {
 				assert.Equal(t, powerv1alpha1.GroupVersion.String(), pns.APIVersion, "APIVersion should be set for SSA")
 				assert.Equal(t, PowerNodeStateKind, pns.Kind, "Kind should be set for SSA")
 				assert.Equal(t, "test-node-power-state", pns.Name)
-				assert.Equal(t, PowerNamespace, pns.Namespace)
+				assert.Empty(t, pns.Namespace, "PowerNodeState is cluster-scoped")
 
 				// Verify patch payload contains the expected profile.
 				assert.Len(t, pns.Status.PowerProfiles, 1, "Should have 1 profile")
@@ -181,7 +180,7 @@ func Test_addPowerNodeStatusProfileEntry(t *testing.T) {
 				assert.Equal(t, powerv1alpha1.GroupVersion.String(), pns.APIVersion, "APIVersion should be set for SSA")
 				assert.Equal(t, PowerNodeStateKind, pns.Kind, "Kind should be set for SSA")
 				assert.Equal(t, "test-node-power-state", pns.Name)
-				assert.Equal(t, PowerNamespace, pns.Namespace)
+				assert.Empty(t, pns.Namespace, "PowerNodeState is cluster-scoped")
 
 				// Verify the profile status patch contains the expected errors.
 				assert.Len(t, pns.Status.PowerProfiles, 1, "Should have 1 profile")
@@ -211,8 +210,7 @@ func Test_addPowerNodeStatusProfileEntry(t *testing.T) {
 			shouldVerifyPatchObject: true,
 			profile: &powerv1alpha1.PowerProfile{
 				ObjectMeta: v1.ObjectMeta{
-					Name:      "dpdk-profile",
-					Namespace: PowerNamespace,
+					Name: "dpdk-profile",
 				},
 				Spec: powerv1alpha1.PowerProfileSpec{
 					PStates: powerv1alpha1.PStatesConfig{
@@ -492,7 +490,7 @@ func Test_removePowerNodeStatusProfileEntry(t *testing.T) {
 			setupMockClient: func() client.Client {
 				pns := &powerv1alpha1.PowerNodeState{
 					ObjectMeta: v1.ObjectMeta{
-						Name: "test-node-power-state", Namespace: PowerNamespace,
+						Name: "test-node-power-state",
 					},
 				}
 				return fakeClient.NewClientBuilder().WithScheme(scheme).WithObjects(pns).Build()

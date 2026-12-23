@@ -36,14 +36,13 @@ var uncorelog = logf.Log.WithName("uncore-webhook")
 
 // uncoreValidator implements admission.Validator for Uncore.
 type uncoreValidator struct {
-	Client    client.Client
-	Namespace string
+	Client client.Client
 }
 
 // SetupUncoreWebhookWithManager registers the validating webhook for Uncore.
 func SetupUncoreWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr, &Uncore{}).
-		WithValidator(&uncoreValidator{Client: mgr.GetClient(), Namespace: GetCPMNamespace()}).
+		WithValidator(&uncoreValidator{Client: mgr.GetClient()}).
 		Complete()
 }
 
@@ -52,11 +51,6 @@ var _ admission.Validator[*Uncore] = &uncoreValidator{}
 // ValidateCreate implements admission.Validator.
 func (v *uncoreValidator) ValidateCreate(ctx context.Context, uncore *Uncore) (admission.Warnings, error) {
 	uncorelog.Info("validating create", "name", uncore.Name)
-	if err := validateNamespace(uncore.Namespace, v.Namespace, "Uncore"); err != nil {
-		return nil, apierrors.NewInvalid(
-			schema.GroupKind{Group: GroupVersion.Group, Kind: "Uncore"},
-			uncore.Name, field.ErrorList{err})
-	}
 	return v.validateCreateOrUpdate(ctx, uncore)
 }
 
@@ -139,7 +133,7 @@ func validateDieSelectors(selectors []DieSelector) field.ErrorList {
 // validateNodeSelectorConflicts lists all Uncores and checks for nodeSelector overlap.
 func (v *uncoreValidator) validateNodeSelectorConflicts(ctx context.Context, uncore *Uncore) field.ErrorList {
 	list := &UncoreList{}
-	if err := v.Client.List(ctx, list, client.InNamespace(v.Namespace)); err != nil {
+	if err := v.Client.List(ctx, list); err != nil {
 		return field.ErrorList{field.InternalError(field.NewPath("spec", "nodeSelector"), err)}
 	}
 

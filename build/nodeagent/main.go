@@ -93,10 +93,9 @@ func main() {
 					Field:     fields.OneTermEqualSelector("metadata.name", nodeName),
 					Transform: cache.TransformStripManagedFields(),
 				},
+				// PowerNodeState is cluster-scoped: setting Namespaces here would
+				// make cache setup fail.
 				&powerv1alpha1.PowerNodeState{}: {
-					Namespaces: map[string]cache.Config{
-						controllers.PowerNamespace: {},
-					},
 					Field: fields.OneTermEqualSelector("metadata.name", controllers.PowerNodeStateName(nodeName)),
 				},
 			},

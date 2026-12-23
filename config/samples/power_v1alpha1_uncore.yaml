@@ -8,7 +8,6 @@ metadata:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/created-by: cluster-power-manager
   name: uncore-sample
-  namespace: power-manager
 spec:
   # nodeSelector specifies which nodes this Uncore config applies to.
   # If omitted, the config applies to all nodes running the Power Node Agent.

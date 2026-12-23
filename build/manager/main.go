@@ -103,7 +103,7 @@ func main() {
 				// Scope DaemonSet informer to the operator namespace.
 				&appsv1.DaemonSet{}: {
 					Namespaces: map[string]cache.Config{
-						powerv1alpha1.GetCPMNamespace(): {},
+						powerv1alpha1.OperatorNamespace: {},
 					},
 				},
 			},

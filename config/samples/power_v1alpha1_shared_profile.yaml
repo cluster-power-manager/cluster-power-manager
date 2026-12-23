@@ -8,7 +8,6 @@ metadata:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/created-by: cluster-power-manager
   name: shared
-  namespace: power-manager
 spec:
   shared: true
   pstates:

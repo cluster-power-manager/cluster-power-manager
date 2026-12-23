@@ -785,3 +785,7 @@ type cacheMk struct {
 	cache.Cache
 	mock.Mock
 }
+
+// testNamespace is the namespace used for namespaced test objects such as pods.
+// The power CRs are cluster-scoped and are created without a namespace.
+const testNamespace = "power-manager"

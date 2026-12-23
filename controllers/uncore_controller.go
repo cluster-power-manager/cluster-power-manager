@@ -62,11 +62,6 @@ func (r *UncoreReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 	logger := r.Log.WithValues("uncore", req.NamespacedName)
 	logger.Info("reconciling uncore")
 
-	if req.Namespace != PowerNamespace {
-		logger.V(5).Info("ignoring resource outside power-manager namespace")
-		return ctrl.Result{}, nil
-	}
-
 	nodeName := r.NodeName
 	if nodeName == "" {
 		return ctrl.Result{}, ErrNodeNameNotSet
@@ -128,7 +123,7 @@ func (r *UncoreReconciler) getMatchingUncores(ctx context.Context, nodeName stri
 	}
 
 	uncoreList := &powerv1alpha1.UncoreList{}
-	if err := r.List(ctx, uncoreList, client.InNamespace(PowerNamespace)); err != nil {
+	if err := r.List(ctx, uncoreList); err != nil {
 		return nil, fmt.Errorf("failed to list Uncores: %w", err)
 	}
 
@@ -302,8 +297,7 @@ func (r *UncoreReconciler) updateUncoreInPowerNodeState(
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			Uncore: &powerv1alpha1.NodeUncoreStatus{
@@ -337,8 +331,7 @@ func (r *UncoreReconciler) removeUncoreFromPowerNodeState(ctx context.Context, n
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			// Uncore is nil → omitted from JSON → SSA prunes the field.
@@ -361,7 +354,7 @@ func (r *UncoreReconciler) removeUncoreFromPowerNodeState(ctx context.Context, n
 // a full re-evaluation of all Uncore CRs for this node.
 func (r *UncoreReconciler) enqueueUncoreReconcile(ctx context.Context, _ client.Object) []reconcile.Request {
 	uncoreList := &powerv1alpha1.UncoreList{}
-	if err := r.List(ctx, uncoreList, client.InNamespace(PowerNamespace)); err != nil {
+	if err := r.List(ctx, uncoreList); err != nil {
 		r.Log.Error(err, "failed to list Uncores")
 		return nil
 	}
@@ -370,8 +363,7 @@ func (r *UncoreReconciler) enqueueUncoreReconcile(ctx context.Context, _ client.
 	}
 	return []reconcile.Request{{
 		NamespacedName: types.NamespacedName{
-			Name:      uncoreList.Items[0].Name,
-			Namespace: uncoreList.Items[0].Namespace,
+			Name: uncoreList.Items[0].Name,
 		},
 	}}
 }

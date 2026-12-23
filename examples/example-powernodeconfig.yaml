@@ -2,7 +2,6 @@ apiVersion: power.cluster-power-manager.github.io/v1alpha1
 kind: PowerNodeConfig
 metadata:
   name: shared-config
-  namespace: power-manager
 spec:
   # The shared PowerProfile to apply to all non-reserved, non-exclusive CPUs on the node.
   sharedPowerProfile: shared

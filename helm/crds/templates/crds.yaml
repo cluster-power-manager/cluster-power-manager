@@ -12,12 +12,14 @@ spec:
     listKind: PowerConfigList
     plural: powerconfigs
     singular: powerconfig
-  scope: Namespaced
+  scope: Cluster
   versions:
   - name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: PowerConfig is the Schema for the powerconfigs API
+        description: |-
+          PowerConfig is the Schema for the powerconfigs API.
+          It is a cluster-wide singleton and must be named "power-config".
         properties:
           apiVersion:
             description: |-
@@ -60,6 +62,9 @@ spec:
                 type: array
             type: object
         type: object
+        x-kubernetes-validations:
+        - message: only one PowerConfig is allowed and it must be named 'power-config'
+          rule: self.metadata.name == 'power-config'
     served: true
     storage: true
     subresources:
@@ -78,7 +83,7 @@ spec:
     listKind: PowerNodeConfigList
     plural: powernodeconfigs
     singular: powernodeconfig
-  scope: Namespaced
+  scope: Cluster
   versions:
   - name: v1alpha1
     schema:
@@ -221,7 +226,7 @@ spec:
     shortNames:
     - pns
     singular: powernodestate
-  scope: Namespaced
+  scope: Cluster
   versions:
   - name: v1alpha1
     schema:
@@ -256,7 +261,7 @@ spec:
             description: |-
               PowerNodeStateStatus defines the observed state of PowerNodeState.
               Each field is owned by a specific controller using Server-Side Apply (SSA).
-              IMPORTANT: All status updates to PowerNodeState MUST use SSA (client.Apply).
+              IMPORTANT: All status updates to PowerNodeState MUST use SSA (Status().Apply).
               Non-SSA updates (Status().Update or MergePatch) will break field ownership
               tracking and cause incorrect pruning behavior.
             properties:
@@ -486,7 +491,7 @@ spec:
     listKind: PowerProfileList
     plural: powerprofiles
     singular: powerprofile
-  scope: Namespaced
+  scope: Cluster
   versions:
   - name: v1alpha1
     schema:
@@ -744,7 +749,7 @@ spec:
     listKind: UncoreList
     plural: uncores
     singular: uncore
-  scope: Namespaced
+  scope: Cluster
   versions:
   - name: v1alpha1
     schema:

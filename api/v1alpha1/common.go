@@ -20,6 +20,11 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 )
 
+// OperatorNamespace is the namespace the operator is installed in. It holds the
+// operator's namespaced objects (Deployment, node-agent DaemonSet, ServiceAccounts,
+// Roles). The CRs in this API group are cluster-scoped and are not namespaced.
+const OperatorNamespace = "power-manager"
+
 type StatusErrors struct {
 	Errors []string `json:"errors,omitempty"`
 }

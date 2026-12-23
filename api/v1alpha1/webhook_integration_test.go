@@ -125,7 +125,7 @@ func TestMain(m *testing.M) {
 	envtestClient = mgr.GetClient()
 
 	// Create test namespace before probing webhooks.
-	ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: defaultCPMNamespace}}
+	ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: OperatorNamespace}}
 	if err := envtestClient.Create(ctx, ns); err != nil && !apierrors.IsAlreadyExists(err) {
 		fmt.Fprintf(os.Stderr, "failed to create test namespace: %v\n", err)
 		exit(1)
@@ -136,7 +136,7 @@ func TestMain(m *testing.M) {
 	ready := false
 	for i := 0; i < 100; i++ {
 		probe := &Uncore{
-			ObjectMeta: metav1.ObjectMeta{Name: "webhook-readiness-probe", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "webhook-readiness-probe"},
 			Spec:       UncoreSpec{SysMin: uintPtr(2), SysMax: uintPtr(1)},
 		}
 		if err := envtestClient.Create(ctx, probe); apierrors.IsInvalid(err) {
@@ -166,15 +166,15 @@ func TestEnvTestWebhook_PowerNodeConfig(t *testing.T) {
 
 	// --- Setup: create profiles and a node used across subtests ---
 	sharedProf := &PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: "shared-prof", Namespace: defaultCPMNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "shared-prof"},
 		Spec:       PowerProfileSpec{Shared: true},
 	}
 	perfProf := &PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: "perf-prof", Namespace: defaultCPMNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "perf-prof"},
 		Spec:       PowerProfileSpec{Shared: false},
 	}
 	resvProf := &PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: "res-prof", Namespace: defaultCPMNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "res-prof"},
 		Spec:       PowerProfileSpec{},
 	}
 	node := &corev1.Node{
@@ -194,7 +194,7 @@ func TestEnvTestWebhook_PowerNodeConfig(t *testing.T) {
 
 	t.Run("create/reject missing profile", func(t *testing.T) {
 		config := &PowerNodeConfig{
-			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-missing", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-missing"},
 			Spec:       PowerNodeConfigSpec{SharedPowerProfile: "nonexistent"},
 		}
 		err := envtestClient.Create(ctx, config)
@@ -205,7 +205,7 @@ func TestEnvTestWebhook_PowerNodeConfig(t *testing.T) {
 
 	t.Run("create/reject not-shared profile", func(t *testing.T) {
 		config := &PowerNodeConfig{
-			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-notshared", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-notshared"},
 			Spec:       PowerNodeConfigSpec{SharedPowerProfile: "perf-prof"},
 		}
 		err := envtestClient.Create(ctx, config)
@@ -216,7 +216,7 @@ func TestEnvTestWebhook_PowerNodeConfig(t *testing.T) {
 
 	t.Run("create/reject overlapping CPUs", func(t *testing.T) {
 		config := &PowerNodeConfig{
-			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-overlap", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-overlap"},
 			Spec: PowerNodeConfigSpec{
 				SharedPowerProfile: "shared-prof",
 				ReservedCPUs: []ReservedSpec{
@@ -234,7 +234,7 @@ func TestEnvTestWebhook_PowerNodeConfig(t *testing.T) {
 	// --- Create a valid PowerNodeConfig ---
 
 	config := &PowerNodeConfig{
-		ObjectMeta: metav1.ObjectMeta{Name: "pnc-valid", Namespace: defaultCPMNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "pnc-valid"},
 		Spec: PowerNodeConfigSpec{
 			SharedPowerProfile: "shared-prof",
 			NodeSelector: NodeSelector{
@@ -252,7 +252,7 @@ func TestEnvTestWebhook_PowerNodeConfig(t *testing.T) {
 
 	t.Run("create/reject nodeSelector conflict", func(t *testing.T) {
 		conflicting := &PowerNodeConfig{
-			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-conflict", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "pnc-bad-conflict"},
 			Spec: PowerNodeConfigSpec{
 				SharedPowerProfile: "shared-prof",
 				NodeSelector: NodeSelector{
@@ -310,7 +310,7 @@ func TestEnvTestWebhook_Uncore(t *testing.T) {
 
 	t.Run("create/reject sysMin > sysMax", func(t *testing.T) {
 		uncore := &Uncore{
-			ObjectMeta: metav1.ObjectMeta{Name: "uc-bad-minmax", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "uc-bad-minmax"},
 			Spec:       UncoreSpec{SysMin: uintPtr(2400), SysMax: uintPtr(800)},
 		}
 		err := envtestClient.Create(ctx, uncore)
@@ -321,7 +321,7 @@ func TestEnvTestWebhook_Uncore(t *testing.T) {
 
 	t.Run("create/reject duplicate dieSelector", func(t *testing.T) {
 		uncore := &Uncore{
-			ObjectMeta: metav1.ObjectMeta{Name: "uc-bad-dupdie", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "uc-bad-dupdie"},
 			Spec: UncoreSpec{
 				DieSelectors: &[]DieSelector{
 					{Package: uintPtr(0), Die: uintPtr(0), Min: uintPtr(800), Max: uintPtr(2400)},
@@ -338,7 +338,7 @@ func TestEnvTestWebhook_Uncore(t *testing.T) {
 	// --- Create a valid Uncore ---
 
 	uncore := &Uncore{
-		ObjectMeta: metav1.ObjectMeta{Name: "uc-valid", Namespace: defaultCPMNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "uc-valid"},
 		Spec: UncoreSpec{
 			SysMin: uintPtr(800),
 			SysMax: uintPtr(2400),
@@ -358,7 +358,7 @@ func TestEnvTestWebhook_Uncore(t *testing.T) {
 
 	t.Run("create/reject nodeSelector conflict", func(t *testing.T) {
 		conflicting := &Uncore{
-			ObjectMeta: metav1.ObjectMeta{Name: "uc-bad-conflict", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "uc-bad-conflict"},
 			Spec: UncoreSpec{
 				SysMin: uintPtr(800),
 				SysMax: uintPtr(2400),
@@ -407,14 +407,14 @@ func TestEnvTestWebhook_PowerProfile(t *testing.T) {
 
 	// --- Setup: create a profile and a PowerNodeConfig that references it ---
 	profile := &PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: "pp-shared", Namespace: defaultCPMNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "pp-shared"},
 		Spec:       PowerProfileSpec{Shared: true},
 	}
 	require.NoError(t, envtestClient.Create(ctx, profile))
 	t.Cleanup(func() { require.NoError(t, envtestClient.Delete(ctx, profile)) })
 
 	pnc := &PowerNodeConfig{
-		ObjectMeta: metav1.ObjectMeta{Name: "pp-test-config", Namespace: defaultCPMNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "pp-test-config"},
 		Spec: PowerNodeConfigSpec{
 			SharedPowerProfile: "pp-shared",
 		},
@@ -433,10 +433,10 @@ func TestEnvTestWebhook_PowerProfile(t *testing.T) {
 	})
 
 	// Create two pods that reference the profile, then verify both PNC and pod reasons appear.
-	podA := rawTestPod("pp-test-pod-a", defaultCPMNamespace, corev1.ResourceList{
+	podA := rawTestPod("pp-test-pod-a", OperatorNamespace, corev1.ResourceList{
 		corev1.ResourceName(extendedResourcePrefix + "pp-shared"): resource.MustParse("1"),
 	})
-	podB := rawTestPod("pp-test-pod-b", defaultCPMNamespace, corev1.ResourceList{
+	podB := rawTestPod("pp-test-pod-b", OperatorNamespace, corev1.ResourceList{
 		corev1.ResourceName(extendedResourcePrefix + "pp-shared"): resource.MustParse("2"),
 	})
 	require.NoError(t, envtestClient.Create(ctx, podA))
@@ -480,7 +480,7 @@ func TestEnvTestWebhook_PowerProfile(t *testing.T) {
 
 	t.Run("delete/valid unreferenced profile", func(t *testing.T) {
 		unusedProfile := &PowerProfile{
-			ObjectMeta: metav1.ObjectMeta{Name: "pp-unused", Namespace: defaultCPMNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: "pp-unused"},
 			Spec:       PowerProfileSpec{},
 		}
 		require.NoError(t, envtestClient.Create(ctx, unusedProfile))

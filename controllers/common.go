@@ -95,8 +95,7 @@ func getActiveResourceName(ctx context.Context, c client.Reader, nodeName string
 	pns := &powerv1alpha1.PowerNodeState{}
 	pnsName := PowerNodeStateName(nodeName)
 	if err := c.Get(ctx, client.ObjectKey{
-		Namespace: PowerNamespace,
-		Name:      pnsName,
+		Name: pnsName,
 	}, pns); err != nil {
 		return "", err
 	}
@@ -192,8 +191,7 @@ func validateProfileAvailabilityOnNode(ctx context.Context, c client.Client, pro
 
 	powerProfile := &powerv1alpha1.PowerProfile{}
 	err := c.Get(ctx, client.ObjectKey{
-		Name:      profileName,
-		Namespace: PowerNamespace,
+		Name: profileName,
 	}, powerProfile)
 	if err != nil {
 		if errors.IsNotFound(err) {
@@ -259,8 +257,7 @@ func applyPowerNodeStateProfilesStatus(ctx context.Context, c client.Client, pow
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			PowerProfiles: profiles,

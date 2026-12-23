@@ -46,8 +46,12 @@ IMG_AGENT ?= $(IMAGE_TAG_BASE_AGENT):$(VERSION)
 
 # Default bundle image tag
 BUNDLE_IMG ?= $(IMAGE_TAG_BASE)-bundle:$(VERSION)
-# BUNDLE_GEN_FLAGS are the flags passed to the operator-sdk generate bundle command
-BUNDLE_GEN_FLAGS ?= -q --overwrite --version $(BUNDLE_VERSION) $(BUNDLE_METADATA_OPTS)
+# BUNDLE_GEN_FLAGS are the flags passed to the operator-sdk generate bundle command.
+# --extra-service-accounts puts the node agent's permissions into the CSV's clusterPermissions
+# (its DaemonSet is created at runtime, so operator-sdk can't find the account otherwise).
+# OLM then creates and also removes its ServiceAccount, ClusterRole and ClusterRoleBinding;
+# as extra bundle manifests they were left behind on uninstall.
+BUNDLE_GEN_FLAGS ?= -q --overwrite --version $(BUNDLE_VERSION) $(BUNDLE_METADATA_OPTS) --extra-service-accounts power-manager-node-agent
 
 # version of ocp being supported
 OCP_VERSION=4.22
@@ -412,6 +416,9 @@ bundle: manifests kustomize operator-sdk
 	cd config/manager && $(KUSTOMIZE) edit set image \
 		controller=${IMG} \
 		node-agent=${IMG_AGENT}
+# generate bundle --overwrite never deletes files it no longer produces, so start from an
+# empty manifests directory to keep stale manifests out of the bundle image.
+	rm -rf bundle/manifests
 	$(KUSTOMIZE) build config/manifests | \
 		$(OPERATOR_SDK) generate bundle $(BUNDLE_GEN_FLAGS)
 	$(OPERATOR_SDK) bundle validate ./bundle

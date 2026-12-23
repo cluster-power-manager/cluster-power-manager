@@ -15,3 +15,18 @@
        kind: ClusterServiceVersion
      fieldPaths:
      - spec.relatedImages.[name=node-agent].image
+ # Leave the per-CRD editor/viewer ClusterRoles out of the OLM bundle. OLM generates its
+ # own <crd>-v1alpha1-admin/edit/view ClusterRoles, and it does not delete cluster-scoped
+ # objects that are shipped as extra bundle manifests, so these would be left behind on
+ # uninstall. They are still installed by the kustomize (make deploy) path.
+ patches:
+ - target:
+     group: rbac.authorization.k8s.io
+     kind: ClusterRole
+     name: ".*-(editor|viewer)-role"
+   patch: |-
+     $patch: delete
+     apiVersion: rbac.authorization.k8s.io/v1
+     kind: ClusterRole
+     metadata:
+       name: unused

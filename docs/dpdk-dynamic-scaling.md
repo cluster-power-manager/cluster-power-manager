@@ -185,8 +185,8 @@ Then apply filters and limits:
     KUBE_CLI=kubectl  # set KUBE_CLI=oc on OpenShift
     NODE=$(hostname)
     POD="<pod-name>"
-    CPUS=$("$KUBE_CLI" get powernodestate "$NODE-power-state" -n power-manager -o jsonpath="{range .status.cpuPools.exclusive[?(@.pod==\"$POD\")]}{range .powerContainers[?(@.name==\"server\")]}{.cpuIDs}{end}{end}" | tr -d '[]')
-    PODID=$("$KUBE_CLI" get powernodestate "$NODE-power-state" -n power-manager -o jsonpath="{range .status.cpuPools.exclusive[?(@.pod==\"$POD\")]}{.podUID}{end}")
+    CPUS=$("$KUBE_CLI" get powernodestate "$NODE-power-state" -o jsonpath="{range .status.cpuPools.exclusive[?(@.pod==\"$POD\")]}{range .powerContainers[?(@.name==\"server\")]}{.cpuIDs}{end}{end}" | tr -d '[]')
+    PODID=$("$KUBE_CLI" get powernodestate "$NODE-power-state" -o jsonpath="{range .status.cpuPools.exclusive[?(@.pod==\"$POD\")]}{.podUID}{end}")
     ./cpmon.py --cpu "$CPUS" --dpdk-pod-uid "$PODID" [--no-siblings] [--scroll]
     ```
 

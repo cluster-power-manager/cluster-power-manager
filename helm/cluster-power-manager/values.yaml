@@ -94,9 +94,9 @@ operatorclusterrole:
     - power.cluster-power-manager.github.io
     resources:
     - powerconfigs
-    - powerprofiles
+    - powernodeconfigs
+    - uncores
     verbs:
-    - delete
     - get
     - list
     - watch
@@ -111,18 +111,18 @@ operatorclusterrole:
   - apiGroups:
     - power.cluster-power-manager.github.io
     resources:
-    - powernodeconfigs
-    - uncores
+    - powernodestates
     verbs:
+    - create
+    - delete
     - get
     - list
     - watch
   - apiGroups:
     - power.cluster-power-manager.github.io
     resources:
-    - powernodestates
+    - powerprofiles
     verbs:
-    - create
     - delete
     - get
     - list
@@ -209,9 +209,8 @@ agent:
     image: ghcr.io/cluster-power-manager/cluster-power-node-agent:latest
 
 # Values for the PowerConfig
+# The PowerConfig is always named "power-config" (the only name the CRD accepts).
 powerconfig:
-  name: power-config
-  namespace: power-manager
   nodeselector:
     label: "feature.node.kubernetes.io/power-node"
     value: 'true'

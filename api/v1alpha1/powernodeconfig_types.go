@@ -54,6 +54,7 @@ type PowerNodeConfigStatus struct {
 }
 
 // +kubebuilder:object:root=true
+// +kubebuilder:resource:scope=Cluster
 // +kubebuilder:subresource:status
 
 // PowerNodeConfig is the Schema for the powernodeconfigs API.

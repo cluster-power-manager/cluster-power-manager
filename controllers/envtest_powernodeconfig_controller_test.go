@@ -85,14 +85,14 @@ func TestEnvTest_Reconcile_NoMatchingConfig(t *testing.T) {
 	r := createNodeConfigReconcilerWithEnvTest(t, cl, h)
 
 	result, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "other-config", Namespace: PowerNamespace}})
+		NamespacedName: client.ObjectKey{Name: "other-config"}})
 	assert.NoError(t, err)
 	assert.Equal(t, ctrl.Result{}, result)
 
 	// PowerNodeState should have no shared pool status.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}, pns))
+		Name: fmt.Sprintf("%s-power-state", nodeName)}, pns))
 	assert.Nil(t, pns.Status.CPUPools, "no pools should be configured when no config matches")
 }
 
@@ -113,14 +113,14 @@ func TestEnvTest_Reconcile_SingleMatchingConfig(t *testing.T) {
 	r := createNodeConfigReconcilerWithEnvTest(t, cl, h)
 
 	result, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "my-config", Namespace: PowerNamespace}})
+		NamespacedName: client.ObjectKey{Name: "my-config"}})
 	assert.NoError(t, err)
 	assert.Equal(t, ctrl.Result{}, result)
 
 	// Verify PowerNodeState has shared pool status.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}, pns))
+		Name: fmt.Sprintf("%s-power-state", nodeName)}, pns))
 	require.NotNil(t, pns.Status.CPUPools)
 	require.NotNil(t, pns.Status.CPUPools.Shared)
 	assert.Equal(t, "shared-prof", pns.Status.CPUPools.Shared.PowerProfile)
@@ -176,14 +176,14 @@ func TestEnvTest_Reconcile_WithReservedCPUs(t *testing.T) {
 	r := createNodeConfigReconcilerWithEnvTest(t, cl, h)
 
 	result, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "my-config", Namespace: PowerNamespace}})
+		NamespacedName: client.ObjectKey{Name: "my-config"}})
 	assert.NoError(t, err)
 	assert.Equal(t, ctrl.Result{}, result)
 
 	// Verify PowerNodeState has both shared and reserved pool status.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}, pns))
+		Name: fmt.Sprintf("%s-power-state", nodeName)}, pns))
 	require.NotNil(t, pns.Status.CPUPools)
 
 	// Verify shared pool.
@@ -224,14 +224,14 @@ func TestEnvTest_Reconcile_ConflictResolution_OldestWins(t *testing.T) {
 
 	// Reconcile triggered by config-b — config-a should still win (oldest/alphabetical).
 	result, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "config-b", Namespace: PowerNamespace}})
+		NamespacedName: client.ObjectKey{Name: "config-b"}})
 	assert.NoError(t, err)
 	assert.Equal(t, ctrl.Result{}, result)
 
 	// Verify config-a was selected.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}, pns))
+		Name: fmt.Sprintf("%s-power-state", nodeName)}, pns))
 	require.NotNil(t, pns.Status.CPUPools)
 	require.NotNil(t, pns.Status.CPUPools.Shared)
 	assert.Equal(t, "shared-prof-a", pns.Status.CPUPools.Shared.PowerProfile)
@@ -260,7 +260,7 @@ func TestEnvTest_Reconcile_ProfileValidationFailure(t *testing.T) {
 	r := createNodeConfigReconcilerWithEnvTest(t, cl, h)
 
 	result, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "bad-config", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "bad-config"},
 	})
 	assert.NoError(t, err)
 	assert.Equal(t, queuetime, result.RequeueAfter, "should requeue on validation failure")
@@ -268,7 +268,7 @@ func TestEnvTest_Reconcile_ProfileValidationFailure(t *testing.T) {
 	// Verify the error is recorded in PowerNodeState status.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}, pns))
+		Name: fmt.Sprintf("%s-power-state", nodeName)}, pns))
 	require.NotNil(t, pns.Status.CPUPools)
 	require.NotNil(t, pns.Status.CPUPools.Shared)
 	assert.NotEmpty(t, pns.Status.CPUPools.Shared.Errors)
@@ -293,19 +293,19 @@ func TestEnvTest_Reconcile_CleanupWhenConfigDeleted(t *testing.T) {
 
 	// First reconcile — apply the config.
 	_, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "my-config", Namespace: PowerNamespace}})
+		NamespacedName: client.ObjectKey{Name: "my-config"}})
 	require.NoError(t, err)
 
 	// Verify status was written.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}, pns))
+		Name: fmt.Sprintf("%s-power-state", nodeName)}, pns))
 	require.NotNil(t, pns.Status.CPUPools)
 	require.NotNil(t, pns.Status.CPUPools.Shared)
 
 	// Delete the config.
 	config := &powerv1alpha1.PowerNodeConfig{}
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: "my-config", Namespace: PowerNamespace}, config))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: "my-config"}, config))
 	require.NoError(t, cl.Delete(ctx, config))
 
 	// Set up a fresh mock for cleanup — the cleanup path calls GetSharedPool().Cpus(),
@@ -321,13 +321,13 @@ func TestEnvTest_Reconcile_CleanupWhenConfigDeleted(t *testing.T) {
 
 	// Second reconcile — should clean up.
 	result, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "my-config", Namespace: PowerNamespace}})
+		NamespacedName: client.ObjectKey{Name: "my-config"}})
 	assert.NoError(t, err)
 	assert.Equal(t, ctrl.Result{}, result)
 
 	// Verify shared pool status was cleared after cleanup.
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}, pns))
+		Name: fmt.Sprintf("%s-power-state", nodeName)}, pns))
 	if pns.Status.CPUPools != nil {
 		assert.Nil(t, pns.Status.CPUPools.Shared, "shared pool status should be cleared after cleanup")
 		assert.Empty(t, pns.Status.CPUPools.Reserved, "reserved pool status should be cleared after cleanup")
@@ -351,7 +351,7 @@ func TestEnvTest_Reconcile_PowerNodeStateNotFound(t *testing.T) {
 	r := createNodeConfigReconcilerWithEnvTest(t, cl, h)
 
 	result, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "my-config", Namespace: PowerNamespace}})
+		NamespacedName: client.ObjectKey{Name: "my-config"}})
 	// Should requeue with info log, not error.
 	assert.NoError(t, err)
 	assert.Equal(t, queuetime, result.RequeueAfter, "should requeue when PowerNodeState not found")

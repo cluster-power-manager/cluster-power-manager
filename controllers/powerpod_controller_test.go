@@ -174,16 +174,14 @@ var defaultResources = corev1.ResourceRequirements{
 
 var defaultProfile = &powerv1alpha1.PowerProfile{
 	ObjectMeta: metav1.ObjectMeta{
-		Name:      "performance",
-		Namespace: PowerNamespace,
+		Name: "performance",
 	},
 	Spec: powerv1alpha1.PowerProfileSpec{},
 }
 
 var defaultPowerNodeState = &powerv1alpha1.PowerNodeState{
 	ObjectMeta: metav1.ObjectMeta{
-		Name:      "TestNode-power-state",
-		Namespace: PowerNamespace,
+		Name: "TestNode-power-state",
 	},
 }
 
@@ -204,7 +202,7 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -225,7 +223,7 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -259,7 +257,7 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-2",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -285,7 +283,7 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-2",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -327,7 +325,7 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -352,15 +350,14 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "balance-performance",
-						Namespace: PowerNamespace,
+						Name: "balance-performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{},
 				},
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -419,7 +416,7 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
 				Name:      tc.podName,
-				Namespace: PowerNamespace,
+				Namespace: testNamespace,
 			},
 		}
 
@@ -429,8 +426,7 @@ func TestPowerPod_Reconcile_Create(t *testing.T) {
 		// Verify PowerNodeState has the expected exclusive CPU entries.
 		powerNodeState := &powerv1alpha1.PowerNodeState{}
 		err = r.Client.Get(context.TODO(), client.ObjectKey{
-			Name:      tc.nodeName + "-power-state",
-			Namespace: PowerNamespace,
+			Name: tc.nodeName + "-power-state",
 		}, powerNodeState)
 		assert.Nil(t, err)
 
@@ -480,7 +476,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -502,7 +498,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -536,7 +532,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -558,7 +554,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 					},
 					Spec: corev1.PodSpec{
 						NodeName: "TestNode",
@@ -591,7 +587,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -613,7 +609,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -658,7 +654,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -677,8 +673,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 				},
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "balance-performance",
-						Namespace: PowerNamespace,
+						Name: "balance-performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{},
 				},
@@ -686,7 +681,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -725,7 +720,7 @@ func TestPowerPod_Reconcile_ControllerErrors(t *testing.T) {
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
 				Name:      tc.podName,
-				Namespace: PowerNamespace,
+				Namespace: testNamespace,
 			},
 		}
 
@@ -752,11 +747,11 @@ func TestPowerPod_Reconcile_ControllerReturningNil(t *testing.T) {
 			testCase:  "Test Case 1 - Not Exclusive Pod error",
 			nodeName:  "TestNode",
 			podName:   "test-pod-1",
-			namespace: PowerNamespace,
+			namespace: testNamespace,
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -777,7 +772,7 @@ func TestPowerPod_Reconcile_ControllerReturningNil(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -856,7 +851,7 @@ func TestPowerPod_Reconcile_Delete(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -874,8 +869,7 @@ func TestPowerPod_Reconcile_Delete(t *testing.T) {
 				// PowerNodeState with the pod's exclusive CPU info (for deletion lookup)
 				&powerv1alpha1.PowerNodeState{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "TestNode-power-state",
-						Namespace: PowerNamespace,
+						Name: "TestNode-power-state",
 					},
 					Status: powerv1alpha1.PowerNodeStateStatus{
 						CPUPools: &powerv1alpha1.CPUPoolsStatus{
@@ -900,7 +894,7 @@ func TestPowerPod_Reconcile_Delete(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:              "test-pod-1",
-						Namespace:         PowerNamespace,
+						Namespace:         testNamespace,
 						UID:               "abcdefg",
 						DeletionTimestamp: &metav1.Time{Time: time.Date(9999, time.Month(1), 21, 1, 10, 30, 0, time.UTC)},
 						Finalizers:        []string{"power.cluster-power-manager.github.io/finalizer"},
@@ -913,7 +907,7 @@ func TestPowerPod_Reconcile_Delete(t *testing.T) {
 			guaranteedPod: powerv1alpha1.GuaranteedPod{
 				Node:      "TestNode",
 				Name:      "test-pod-1",
-				Namespace: PowerNamespace,
+				Namespace: testNamespace,
 				UID:       "abcdefg",
 				Containers: []powerv1alpha1.Container{
 					{
@@ -942,7 +936,7 @@ func TestPowerPod_Reconcile_Delete(t *testing.T) {
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
 				Name:      tc.podName,
-				Namespace: PowerNamespace,
+				Namespace: testNamespace,
 			},
 		}
 
@@ -950,7 +944,7 @@ func TestPowerPod_Reconcile_Delete(t *testing.T) {
 		assert.Nil(t, err)
 
 		// Verify the pod was removed from internal state
-		podFromState := r.State.GetPodFromState(tc.podName, PowerNamespace)
+		podFromState := r.State.GetPodFromState(tc.podName, testNamespace)
 		assert.Empty(t, podFromState.UID, "%s: expected pod to be removed from internal state", tc.testCase)
 
 		// Verify the shared pool MoveCPUIDs was called (CPUs moved back)
@@ -970,7 +964,7 @@ func TestPowerPod_Reconcile_PodClientErrs(t *testing.T) {
 	var deletedPod = &corev1.Pod{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:              "test-pod-1",
-			Namespace:         PowerNamespace,
+			Namespace:         testNamespace,
 			UID:               "abcdefg",
 			DeletionTimestamp: &metav1.Time{Time: time.Date(9999, time.Month(1), 21, 1, 10, 30, 0, time.UTC)},
 			Finalizers:        []string{"power.cluster-power-manager.github.io/finalizer"},
@@ -982,7 +976,7 @@ func TestPowerPod_Reconcile_PodClientErrs(t *testing.T) {
 	var defaultPod = &corev1.Pod{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "test-pod-1",
-			Namespace: PowerNamespace,
+			Namespace: testNamespace,
 			UID:       "abcdefg",
 		},
 		Spec: corev1.PodSpec{
@@ -1073,7 +1067,7 @@ func TestPowerPod_Reconcile_PodClientErrs(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -1085,7 +1079,7 @@ func TestPowerPod_Reconcile_PodClientErrs(t *testing.T) {
 			guaranteedPod: powerv1alpha1.GuaranteedPod{
 				Node:      "TestNode",
 				Name:      "test-pod-1",
-				Namespace: PowerNamespace,
+				Namespace: testNamespace,
 				UID:       "abcdefg",
 				Containers: []powerv1alpha1.Container{
 					{
@@ -1119,7 +1113,7 @@ func TestPowerPod_Reconcile_PodClientErrs(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -1141,7 +1135,7 @@ func TestPowerPod_Reconcile_PodClientErrs(t *testing.T) {
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
 				Name:      tc.podName,
-				Namespace: PowerNamespace,
+				Namespace: testNamespace,
 			},
 		}
 		r.Client = tc.convertClient(r.Client)
@@ -1175,7 +1169,7 @@ func TestPowerPod_ControlPLaneSocket(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -1196,7 +1190,7 @@ func TestPowerPod_ControlPLaneSocket(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -1240,7 +1234,7 @@ func TestPowerPod_ControlPLaneSocket(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod-1",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container-1",
@@ -1261,7 +1255,7 @@ func TestPowerPod_ControlPLaneSocket(t *testing.T) {
 				&corev1.Pod{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      "test-pod-1",
-						Namespace: PowerNamespace,
+						Namespace: testNamespace,
 						UID:       "abcdefg",
 					},
 					Spec: corev1.PodSpec{
@@ -1308,7 +1302,7 @@ func TestPowerPod_ControlPLaneSocket(t *testing.T) {
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
 				Name:      tc.podName,
-				Namespace: PowerNamespace,
+				Namespace: testNamespace,
 			},
 		}
 
@@ -1375,15 +1369,13 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 
 	basePowerNodeState := &powerv1alpha1.PowerNodeState{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      testNode + "-power-state",
-			Namespace: PowerNamespace,
+			Name: testNode + "-power-state",
 		},
 	}
 
 	matchingProfile := &powerv1alpha1.PowerProfile{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "performance",
-			Namespace: PowerNamespace,
+			Name: "performance",
 		},
 		Spec: powerv1alpha1.PowerProfileSpec{
 			NodeSelector: powerv1alpha1.NodeSelector{
@@ -1398,8 +1390,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 
 	nonMatchingProfile := &powerv1alpha1.PowerProfile{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "gpu-optimized",
-			Namespace: PowerNamespace,
+			Name: "gpu-optimized",
 		},
 		Spec: powerv1alpha1.PowerProfileSpec{
 			NodeSelector: powerv1alpha1.NodeSelector{
@@ -1414,16 +1405,14 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 
 	universalProfile := &powerv1alpha1.PowerProfile{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "universal",
-			Namespace: PowerNamespace,
+			Name: "universal",
 		},
 		Spec: powerv1alpha1.PowerProfileSpec{},
 	}
 
 	expressionMatchingProfile := &powerv1alpha1.PowerProfile{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "zone-specific",
-			Namespace: PowerNamespace,
+			Name: "zone-specific",
 		},
 		Spec: powerv1alpha1.PowerProfileSpec{
 			NodeSelector: powerv1alpha1.NodeSelector{
@@ -1494,7 +1483,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container",
@@ -1546,7 +1535,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container",
@@ -1601,7 +1590,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container",
@@ -1654,7 +1643,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container",
@@ -1724,7 +1713,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "performance-container",
@@ -1779,8 +1768,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			profiles: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "nonexistent",
-						Namespace: PowerNamespace,
+						Name: "nonexistent",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						NodeSelector: powerv1alpha1.NodeSelector{
@@ -1796,7 +1784,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "test-container",
@@ -1867,7 +1855,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			podResources: []*podresourcesapi.PodResources{
 				{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{
 							Name:   "good-container",
@@ -1907,7 +1895,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			pod := &corev1.Pod{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					UID:       "test-uid-123",
 				},
 				Spec:   tc.podSpec,
@@ -1925,7 +1913,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			req := reconcile.Request{
 				NamespacedName: client.ObjectKey{
 					Name:      "test-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 				},
 			}
 
@@ -1944,8 +1932,7 @@ func TestPowerPod_ValidateProfileNodeSelectorMatching(t *testing.T) {
 			if len(tc.expectedContainers) > 0 {
 				powerNodeState := &powerv1alpha1.PowerNodeState{}
 				err = r.Client.Get(context.TODO(), client.ObjectKey{
-					Name:      testNode + "-power-state",
-					Namespace: PowerNamespace,
+					Name: testNode + "-power-state",
 				}, powerNodeState)
 				assert.NoError(t, err)
 
@@ -2006,7 +1993,7 @@ func newPowerContainerPod(testNode, profileName string, cpus int64) (*corev1.Nod
 	pod := &corev1.Pod{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "test-pod",
-			Namespace: PowerNamespace,
+			Namespace: testNamespace,
 			UID:       "test-uid-123",
 		},
 		Spec: corev1.PodSpec{
@@ -2139,17 +2126,17 @@ func TestPowerReleventPodPredicate(t *testing.T) {
 		},
 		{
 			name: "node mismatch returns false",
-			obj:  makePod(PowerNamespace, "OtherNode", nil, powerReq, false),
+			obj:  makePod(testNamespace, "OtherNode", nil, powerReq, false),
 			want: false,
 		},
 		{
 			name: "no power requests returns false",
-			obj:  makePod(PowerNamespace, "TestNode", nil, cpuMemReq, false),
+			obj:  makePod(testNamespace, "TestNode", nil, cpuMemReq, false),
 			want: false,
 		},
 		{
 			name: "container with power request returns true",
-			obj:  makePod(PowerNamespace, "TestNode", nil, powerReq, false),
+			obj:  makePod(testNamespace, "TestNode", nil, powerReq, false),
 			want: true,
 		},
 		{
@@ -2159,13 +2146,13 @@ func TestPowerReleventPodPredicate(t *testing.T) {
 		},
 		{
 			name: "init container with power request returns true",
-			obj:  makePod(PowerNamespace, "TestNode", powerReq, cpuMemReq, true),
+			obj:  makePod(testNamespace, "TestNode", powerReq, cpuMemReq, true),
 			want: true,
 		},
 		{
 			name: "multiple containers where one requests power returns true",
 			obj: func() client.Object {
-				pod := makePod(PowerNamespace, "TestNode", nil, cpuMemReq, false)
+				pod := makePod(testNamespace, "TestNode", nil, cpuMemReq, false)
 				pod.Spec.Containers = append(
 					pod.Spec.Containers,
 					corev1.Container{
@@ -2203,7 +2190,7 @@ func TestPowerPod_RestartRace_SharedPoolNotReady(t *testing.T) {
 	pod := &corev1.Pod{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "restart-race-pod",
-			Namespace: PowerNamespace,
+			Namespace: testNamespace,
 			UID:       "restart-race-uid",
 		},
 		Spec: corev1.PodSpec{
@@ -2229,15 +2216,14 @@ func TestPowerPod_RestartRace_SharedPoolNotReady(t *testing.T) {
 
 	powerNodeState := &powerv1alpha1.PowerNodeState{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      fmt.Sprintf("%s-power-state", nodeName),
-			Namespace: PowerNamespace,
+			Name: fmt.Sprintf("%s-power-state", nodeName),
 		},
 	}
 
 	fakePodResources := []*podresourcesapi.PodResources{
 		{
 			Name:      "restart-race-pod",
-			Namespace: PowerNamespace,
+			Namespace: testNamespace,
 			Containers: []*podresourcesapi.ContainerResources{
 				{
 					Name:   "test-container",
@@ -2289,7 +2275,7 @@ func TestPowerPod_RestartRace_SharedPoolNotReady(t *testing.T) {
 	req := reconcile.Request{
 		NamespacedName: client.ObjectKey{
 			Name:      pod.Name,
-			Namespace: PowerNamespace,
+			Namespace: testNamespace,
 		},
 	}
 
@@ -2519,7 +2505,7 @@ func TestPowerPod_Reconcile_WithCPUScalingPolicy(t *testing.T) {
 				ScalePercentage:            intPtr(tc.scalePct),
 			}
 			profile := &powerv1alpha1.PowerProfile{
-				ObjectMeta: metav1.ObjectMeta{Name: tc.profileName, Namespace: PowerNamespace},
+				ObjectMeta: metav1.ObjectMeta{Name: tc.profileName},
 				Spec:       powerv1alpha1.PowerProfileSpec{CPUScalingPolicy: policy},
 			}
 
@@ -2543,7 +2529,7 @@ func TestPowerPod_Reconcile_WithCPUScalingPolicy(t *testing.T) {
 			pod := &corev1.Pod{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "dpdk-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					UID:       types.UID(tc.podUID),
 				},
 				Spec: corev1.PodSpec{
@@ -2570,7 +2556,7 @@ func TestPowerPod_Reconcile_WithCPUScalingPolicy(t *testing.T) {
 			podResources := []*podresourcesapi.PodResources{
 				{
 					Name:      "dpdk-pod",
-					Namespace: PowerNamespace,
+					Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{
 						{Name: "dpdk-container", CpuIds: cpuIDs64},
 					},
@@ -2611,7 +2597,7 @@ func TestPowerPod_Reconcile_WithCPUScalingPolicy(t *testing.T) {
 
 			// Reconcile the pod.
 			_, err = r.Reconcile(context.TODO(), reconcile.Request{
-				NamespacedName: client.ObjectKey{Name: "dpdk-pod", Namespace: PowerNamespace},
+				NamespacedName: client.ObjectKey{Name: "dpdk-pod", Namespace: testNamespace},
 			})
 			assert.NoError(t, err)
 
@@ -2661,7 +2647,7 @@ func TestPowerPod_Reconcile_MultipleDPDKContainersRejected(t *testing.T) {
 		ScalePercentage:            intPtr(100),
 	}
 	profile := &powerv1alpha1.PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: profileName, Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: profileName},
 		Spec:       powerv1alpha1.PowerProfileSpec{CPUScalingPolicy: policy},
 	}
 
@@ -2685,7 +2671,7 @@ func TestPowerPod_Reconcile_MultipleDPDKContainersRejected(t *testing.T) {
 	pod := &corev1.Pod{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "multi-dpdk-pod",
-			Namespace: PowerNamespace,
+			Namespace: testNamespace,
 			UID:       "multi-dpdk-uid",
 		},
 		Spec: corev1.PodSpec{
@@ -2708,7 +2694,7 @@ func TestPowerPod_Reconcile_MultipleDPDKContainersRejected(t *testing.T) {
 
 	podResourcesClient := createFakePodResourcesListerClient([]*podresourcesapi.PodResources{{
 		Name:      "multi-dpdk-pod",
-		Namespace: PowerNamespace,
+		Namespace: testNamespace,
 		Containers: []*podresourcesapi.ContainerResources{
 			{Name: "dpdk-container-1", CpuIds: []int64{0, 1}},
 			{Name: "dpdk-container-2", CpuIds: []int64{2, 3}},
@@ -2755,7 +2741,7 @@ func TestPowerPod_Reconcile_MultipleDPDKContainersRejected(t *testing.T) {
 	r.CPUScalingManager = scalingMgrMock
 
 	_, err = r.Reconcile(context.TODO(), reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "multi-dpdk-pod", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "multi-dpdk-pod", Namespace: testNamespace},
 	})
 	assert.NoError(t, err)
 
@@ -2765,8 +2751,7 @@ func TestPowerPod_Reconcile_MultipleDPDKContainersRejected(t *testing.T) {
 	// Verify the second container has an error in PowerNodeState.
 	pns := &powerv1alpha1.PowerNodeState{}
 	err = r.Client.Get(context.TODO(), client.ObjectKey{
-		Name:      testNode + "-power-state",
-		Namespace: PowerNamespace,
+		Name: testNode + "-power-state",
 	}, pns)
 	assert.NoError(t, err)
 

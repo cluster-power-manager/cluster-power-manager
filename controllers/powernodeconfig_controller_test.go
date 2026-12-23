@@ -45,7 +45,6 @@ func newPowerNodeConfig(name, profile string, nodeSelectorMatchLabels map[string
 	pnc := &powerv1alpha1.PowerNodeConfig{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:              name,
-			Namespace:         PowerNamespace,
 			CreationTimestamp: metav1.NewTime(creationTime),
 		},
 		Spec: powerv1alpha1.PowerNodeConfigSpec{
@@ -69,7 +68,7 @@ func newTestNode(name string, labels map[string]string) *corev1.Node {
 // newPowerNodeState creates a PowerNodeState with optional shared pool status.
 func newPowerNodeState(nodeName, activeConfig string) *powerv1alpha1.PowerNodeState {
 	pns := &powerv1alpha1.PowerNodeState{
-		ObjectMeta: metav1.ObjectMeta{Name: nodeName + "-power-state", Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: nodeName + "-power-state"},
 	}
 	if activeConfig != "" {
 		pns.Status = powerv1alpha1.PowerNodeStateStatus{
@@ -252,7 +251,7 @@ func TestGetActiveResourceName_PowerNodeConfig(t *testing.T) {
 		{
 			name: "no shared pool",
 			objs: []runtime.Object{&powerv1alpha1.PowerNodeState{
-				ObjectMeta: metav1.ObjectMeta{Name: "test-node-power-state", Namespace: PowerNamespace},
+				ObjectMeta: metav1.ObjectMeta{Name: "test-node-power-state"},
 			}},
 			expectedName: "",
 		},
@@ -293,8 +292,8 @@ func TestValidatePowerNodeConfigProfiles(t *testing.T) {
 			config: newPowerNodeConfig("c", "shared-prof", nil, []powerv1alpha1.ReservedSpec{{Cores: []uint{0}, PowerProfile: "reserved-prof"}}, time.Now()),
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "reserved-prof", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof"}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "reserved-prof"}, Spec: powerv1alpha1.PowerProfileSpec{}},
 			},
 			setupMock: func() *hostMock {
 				h := new(hostMock)
@@ -308,7 +307,7 @@ func TestValidatePowerNodeConfigProfiles(t *testing.T) {
 			config: newPowerNodeConfig("c", "not-shared", nil, nil, time.Now()),
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "not-shared", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{Shared: false}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "not-shared"}, Spec: powerv1alpha1.PowerProfileSpec{Shared: false}},
 			},
 			setupMock: func() *hostMock {
 				return new(hostMock)
@@ -321,7 +320,7 @@ func TestValidatePowerNodeConfigProfiles(t *testing.T) {
 			config: newPowerNodeConfig("c", "missing", nil, nil, time.Now()),
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "missing", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "missing"}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
 			},
 			setupMock: func() *hostMock {
 				h := new(hostMock)
@@ -339,7 +338,7 @@ func TestValidatePowerNodeConfigProfiles(t *testing.T) {
 			}, time.Now()),
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof"}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
 			},
 			setupMock: func() *hostMock {
 				return new(hostMock)
@@ -355,7 +354,7 @@ func TestValidatePowerNodeConfigProfiles(t *testing.T) {
 			}, time.Now()),
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof"}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
 			},
 			setupMock: func() *hostMock {
 				return new(hostMock)
@@ -368,8 +367,8 @@ func TestValidatePowerNodeConfigProfiles(t *testing.T) {
 			config: newPowerNodeConfig("c", "shared-prof", nil, []powerv1alpha1.ReservedSpec{{Cores: []uint{0}, PowerProfile: "missing"}}, time.Now()),
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "missing", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "shared-prof"}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "missing"}, Spec: powerv1alpha1.PowerProfileSpec{}},
 			},
 			setupMock: func() *hostMock {
 				h := new(hostMock)
@@ -765,7 +764,7 @@ func TestApplyPowerNodeConfig(t *testing.T) {
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
 				newPowerNodeState("test-node", ""),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "missing-prof", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "missing-prof"}, Spec: powerv1alpha1.PowerProfileSpec{}},
 			},
 			setupMock: func() *hostMock {
 				h := new(hostMock)
@@ -780,7 +779,7 @@ func TestApplyPowerNodeConfig(t *testing.T) {
 			clientObjs: []runtime.Object{
 				newTestNode("test-node", map[string]string{}),
 				newPowerNodeState("test-node", ""),
-				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "test-prof", Namespace: PowerNamespace}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
+				&powerv1alpha1.PowerProfile{ObjectMeta: metav1.ObjectMeta{Name: "test-prof"}, Spec: powerv1alpha1.PowerProfileSpec{Shared: true}},
 			},
 			setupMock: func() *hostMock {
 				h := new(hostMock)

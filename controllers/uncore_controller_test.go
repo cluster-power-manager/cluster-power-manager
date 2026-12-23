@@ -47,7 +47,6 @@ func newUncore(name string, spec powerv1alpha1.UncoreSpec, nodeSelectorMatchLabe
 	u := &powerv1alpha1.Uncore{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:              name,
-			Namespace:         PowerNamespace,
 			CreationTimestamp: metav1.NewTime(creationTime),
 		},
 		Spec: spec,
@@ -63,7 +62,7 @@ func newUncore(name string, spec powerv1alpha1.UncoreSpec, nodeSelectorMatchLabe
 // newUncorePowerNodeState creates a PowerNodeState with optional uncore status.
 func newUncorePowerNodeState(nodeName, activeUncore string) *powerv1alpha1.PowerNodeState {
 	pns := &powerv1alpha1.PowerNodeState{
-		ObjectMeta: metav1.ObjectMeta{Name: nodeName + "-power-state", Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: nodeName + "-power-state"},
 	}
 	if activeUncore != "" {
 		pns.Status = powerv1alpha1.PowerNodeStateStatus{
@@ -246,28 +245,17 @@ func TestUncore_Reconcile_InvalidSpecs(t *testing.T) {
 			}
 			r := createUncoreReconciler(objs, host)
 
-			req := reconcile.Request{NamespacedName: client.ObjectKey{Name: "invalid-uncore", Namespace: PowerNamespace}}
+			req := reconcile.Request{NamespacedName: client.ObjectKey{Name: "invalid-uncore"}}
 			_, err := r.Reconcile(context.TODO(), req)
 			assert.ErrorContains(t, err, tc.errContains)
 
 			// Verify error was recorded in PowerNodeState.
 			pns := &powerv1alpha1.PowerNodeState{}
-			assert.Nil(t, r.Get(context.TODO(), client.ObjectKey{Name: nodeName + "-power-state", Namespace: PowerNamespace}, pns))
+			assert.Nil(t, r.Get(context.TODO(), client.ObjectKey{Name: nodeName + "-power-state"}, pns))
 			assert.NotNil(t, pns.Status.Uncore)
 			assert.NotEmpty(t, pns.Status.Uncore.Errors)
 		})
 	}
-}
-
-// tests requests for the wrong namespace
-func TestUncore_Reconcile_InvalidNamespace(t *testing.T) {
-	nodeName := "TestNode"
-	t.Setenv("NODE_NAME", nodeName)
-
-	r := createUncoreReconciler([]runtime.Object{}, nil)
-	req := reconcile.Request{NamespacedName: client.ObjectKey{Name: "some-uncore", Namespace: "somespace"}}
-	_, err := r.Reconcile(context.TODO(), req)
-	assert.Nil(t, err) // just ignored, not an error
 }
 
 // tests for a file system with missing files
@@ -296,7 +284,7 @@ func TestUncore_Reconcile_InvalidFileSystem(t *testing.T) {
 
 	err = os.RemoveAll("./testing")
 	assert.Nil(t, err)
-	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "fs-uncore", Namespace: PowerNamespace}})
+	_, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: client.ObjectKey{Name: "fs-uncore"}})
 	assert.ErrorContains(t, err, "no such file or directory")
 }
 
@@ -336,7 +324,7 @@ func TestUncore_SetupFail(t *testing.T) {
 func TestUncore_Reconcile_NoNodeName(t *testing.T) {
 	t.Setenv("NODE_NAME", "")
 	r := createUncoreReconciler([]runtime.Object{}, nil)
-	req := reconcile.Request{NamespacedName: client.ObjectKey{Name: "some-uncore", Namespace: PowerNamespace}}
+	req := reconcile.Request{NamespacedName: client.ObjectKey{Name: "some-uncore"}}
 	_, err := r.Reconcile(context.TODO(), req)
 	assert.ErrorContains(t, err, "NODE_NAME environment variable not set")
 }

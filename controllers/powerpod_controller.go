@@ -55,7 +55,6 @@ const (
 	ResourcePrefix          = "power.cluster-power-manager.github.io/"
 	CPUResource             = "cpu"
 	WorkloadTypePollingDPDK = "polling-dpdk"
-	PowerNamespace          = "power-manager"
 )
 
 // PowerPodReconciler reconciles a Pod object
@@ -181,7 +180,7 @@ func (r *PowerPodReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 			continue
 		}
 		profile := &powerv1alpha1.PowerProfile{}
-		if err := r.Get(ctx, client.ObjectKey{Namespace: PowerNamespace, Name: container.PowerProfile}, profile); err != nil {
+		if err := r.Get(ctx, client.ObjectKey{Name: container.PowerProfile}, profile); err != nil {
 			if errors.IsNotFound(err) {
 				// Unlikely: profile was validated moments ago, but handle deletion between checks.
 				errMsg := fmt.Sprintf("PowerProfile '%s' not found", container.PowerProfile)
@@ -264,7 +263,7 @@ func (r *PowerPodReconciler) handlePodDeletion(ctx context.Context, pod *corev1.
 	currentNodeState := &powerv1alpha1.PowerNodeState{}
 
 	// Get the PowerNodeState to find this pod's CPU assignments and move them back to the shared pool.
-	err := r.Get(ctx, client.ObjectKey{Namespace: PowerNamespace, Name: powerNodeStateName}, currentNodeState)
+	err := r.Get(ctx, client.ObjectKey{Name: powerNodeStateName}, currentNodeState)
 	if err != nil {
 		if errors.IsNotFound(err) {
 			logger.Info("WARNING: PowerNodeState not found during pod deletion, CPUs may remain in exclusive pool", "powerNodeState", powerNodeStateName)
@@ -591,8 +590,7 @@ func (r *PowerPodReconciler) applyPowerNodeStateExclusiveStatus(ctx context.Cont
 			Kind:       PowerNodeStateKind,
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      powerNodeStateName,
-			Namespace: PowerNamespace,
+			Name: powerNodeStateName,
 		},
 		Status: powerv1alpha1.PowerNodeStateStatus{
 			CPUPools: &powerv1alpha1.CPUPoolsStatus{

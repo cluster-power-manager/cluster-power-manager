@@ -12,7 +12,7 @@ spec:
     listKind: PowerProfileList
     plural: powerprofiles
     singular: powerprofile
-  scope: Namespaced
+  scope: Cluster
   versions:
   - name: v1alpha1
     schema:

@@ -70,12 +70,6 @@ func (r *PowerProfileReconciler) Reconcile(ctx context.Context, req ctrl.Request
 	// Set to true if the PowerProfile matches this node.
 	var shouldUpdatePowerNodeState bool
 
-	if req.Namespace != PowerNamespace {
-		err = fmt.Errorf("incorrect namespace")
-		logger.Error(err, "resource is not in the power-manager namespace, ignoring")
-		return ctrl.Result{}, err
-	}
-
 	// Node name is passed down via the downwards API and used to make sure the PowerProfile is for this node
 	nodeName := r.NodeName
 	profile := &powerv1alpha1.PowerProfile{}
@@ -423,8 +417,7 @@ func (r *PowerProfileReconciler) nodeToProfileRequests(ctx context.Context, obj 
 	for _, profile := range powerProfiles.Items {
 		requests = append(requests, reconcile.Request{
 			NamespacedName: types.NamespacedName{
-				Name:      profile.Name,
-				Namespace: profile.Namespace,
+				Name: profile.Name,
 			},
 		})
 	}

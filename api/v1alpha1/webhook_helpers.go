@@ -17,7 +17,6 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
-	"os"
 	"reflect"
 	"strings"
 
@@ -27,27 +26,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/validation/field"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
-
-const defaultCPMNamespace = "power-manager"
-
-// GetCPMNamespace returns the operator namespace from the CPM_NAMESPACE env var,
-// defaulting to "power-manager" if unset.
-func GetCPMNamespace() string {
-	if ns := os.Getenv("CPM_NAMESPACE"); ns != "" {
-		return ns
-	}
-	return defaultCPMNamespace
-}
-
-// validateNamespace rejects the request if the resource is not in the operator namespace.
-func validateNamespace(resourceNamespace, expectedNamespace, kind string) *field.Error {
-	if resourceNamespace != expectedNamespace {
-		return field.Invalid(
-			field.NewPath("metadata", "namespace"), resourceNamespace,
-			fmt.Sprintf("%s must be created in namespace %q", kind, expectedNamespace))
-	}
-	return nil
-}
 
 // findNodeSelectorConflicts checks whether selfSelector overlaps with any peer
 // CR's nodeSelector. It returns field errors for each conflict found.

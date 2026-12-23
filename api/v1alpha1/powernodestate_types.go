@@ -182,7 +182,7 @@ type NodeUncoreStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,shortName=pns
+// +kubebuilder:resource:scope=Cluster,shortName=pns
 
 // PowerNodeState is the Schema for the powernodestates API
 // It provides per-node status for power management configuration

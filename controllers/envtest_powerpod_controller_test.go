@@ -102,7 +102,7 @@ func createPodReconcilePrereqs(t *testing.T, cl client.Client, ctx context.Conte
 	createTestPowerNodeState(t, cl, fmt.Sprintf("%s-power-state", nodeName))
 	for _, name := range profileNames {
 		require.NoError(t, cl.Create(ctx, &powerv1alpha1.PowerProfile{
-			ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: PowerNamespace},
+			ObjectMeta: metav1.ObjectMeta{Name: name},
 			Spec:       powerv1alpha1.PowerProfileSpec{},
 		}))
 	}
@@ -114,7 +114,7 @@ func createPerformancePowerPod(t *testing.T, cl, cachedCl client.Client, ctx con
 	t.Helper()
 
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Name: "test-pod", Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "test-pod", Namespace: testNamespace},
 		Spec: corev1.PodSpec{
 			NodeName: nodeName,
 			Containers: []corev1.Container{{
@@ -187,10 +187,10 @@ func deleteProfileAndWaitForCache(t *testing.T, cl client.Client, r *PowerPodRec
 
 	ctx := context.TODO()
 	require.NoError(t, cl.Delete(ctx, &powerv1alpha1.PowerProfile{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: name},
 	}))
 	require.Eventually(t, func() bool {
-		return apierrors.IsNotFound(r.Client.Get(ctx, client.ObjectKey{Name: name, Namespace: PowerNamespace}, &powerv1alpha1.PowerProfile{}))
+		return apierrors.IsNotFound(r.Client.Get(ctx, client.ObjectKey{Name: name}, &powerv1alpha1.PowerProfile{}))
 	}, 10*time.Second, 50*time.Millisecond)
 }
 
@@ -221,7 +221,7 @@ func TestSSA_PodReconcile_SinglePod(t *testing.T) {
 	// Create a guaranteed pod requesting the performance PowerProfile.
 	pod := &corev1.Pod{
 		ObjectMeta: metav1.ObjectMeta{
-			Name: "test-pod", Namespace: PowerNamespace,
+			Name: "test-pod", Namespace: testNamespace,
 		},
 		Spec: corev1.PodSpec{
 			NodeName: nodeName,
@@ -263,7 +263,7 @@ func TestSSA_PodReconcile_SinglePod(t *testing.T) {
 
 	r := createPodReconcilerWithEnvTest(t, cachedCl,
 		[]*podresourcesapi.PodResources{{
-			Name: "test-pod", Namespace: PowerNamespace,
+			Name: "test-pod", Namespace: testNamespace,
 			Containers: []*podresourcesapi.ContainerResources{{
 				Name: "perf-container", CpuIds: []int64{4, 5},
 			}},
@@ -272,14 +272,14 @@ func TestSSA_PodReconcile_SinglePod(t *testing.T) {
 	)
 
 	_, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: testNamespace},
 	})
 	assert.NoError(t, err)
 
 	// Verify PowerNodeState has the pod's exclusive entry via real SSA.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace,
+		Name: fmt.Sprintf("%s-power-state", nodeName),
 	}, pns))
 
 	require.NotNil(t, pns.Status.CPUPools)
@@ -323,7 +323,7 @@ func TestSSA_PodReconcile_ProfileDeletedWhilePodRunning(t *testing.T) {
 
 	r := createPodReconcilerWithEnvTest(t, cachedCl,
 		[]*podresourcesapi.PodResources{{
-			Name: "test-pod", Namespace: PowerNamespace,
+			Name: "test-pod", Namespace: testNamespace,
 			Containers: []*podresourcesapi.ContainerResources{{
 				Name: "perf-container", CpuIds: []int64{4, 5},
 			}},
@@ -336,9 +336,9 @@ func TestSSA_PodReconcile_ProfileDeletedWhilePodRunning(t *testing.T) {
 	sharedPool := r.PowerLibrary.(*hostMock).GetSharedPool().(*poolMock)
 
 	req := reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: testNamespace},
 	}
-	pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}
+	pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName)}
 
 	// Reconcile with the profile present: the CPUs move to the exclusive pool.
 	_, err := r.Reconcile(ctx, req)
@@ -411,7 +411,7 @@ func TestSSA_PodReconcile_AvailabilityErrorKeepsRecordedCPUs(t *testing.T) {
 
 	r := createPodReconcilerWithEnvTest(t, cachedCl,
 		[]*podresourcesapi.PodResources{{
-			Name: "test-pod", Namespace: PowerNamespace,
+			Name: "test-pod", Namespace: testNamespace,
 			Containers: []*podresourcesapi.ContainerResources{{
 				Name: "perf-container", CpuIds: []int64{5, 6},
 			}},
@@ -421,9 +421,9 @@ func TestSSA_PodReconcile_AvailabilityErrorKeepsRecordedCPUs(t *testing.T) {
 	exclusivePool := r.PowerLibrary.(*hostMock).GetExclusivePool(profilePerformance).(*poolMock)
 
 	req := reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: testNamespace},
 	}
-	pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}
+	pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName)}
 
 	// Reconcile once with the profile available: the entry records the CPUs it owns.
 	_, err := r.Reconcile(ctx, req)
@@ -481,7 +481,7 @@ func TestSSA_PodReconcile_CPUReadErrorKeepsRecordedCPUs(t *testing.T) {
 
 			r := createPodReconcilerWithEnvTest(t, cachedCl,
 				[]*podresourcesapi.PodResources{{
-					Name: "test-pod", Namespace: PowerNamespace,
+					Name: "test-pod", Namespace: testNamespace,
 					Containers: []*podresourcesapi.ContainerResources{{
 						Name: "perf-container", CpuIds: []int64{5, 6},
 					}},
@@ -491,9 +491,9 @@ func TestSSA_PodReconcile_CPUReadErrorKeepsRecordedCPUs(t *testing.T) {
 			exclusivePool := r.PowerLibrary.(*hostMock).GetExclusivePool(profilePerformance).(*poolMock)
 
 			req := reconcile.Request{
-				NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: PowerNamespace},
+				NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: testNamespace},
 			}
-			pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}
+			pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName)}
 
 			// Reconcile once with the profile available: the entry records the CPUs it owns.
 			_, err := r.Reconcile(ctx, req)
@@ -568,7 +568,7 @@ func TestSSA_PodReconcile_RegularInitContainerRecordedAsError(t *testing.T) {
 	appContainer := containerWithProfile("app", profilePerformance, 2)
 
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Name: "test-pod", Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "test-pod", Namespace: testNamespace},
 		Spec: corev1.PodSpec{
 			NodeName:       nodeName,
 			InitContainers: []corev1.Container{sidecar, initContainer},
@@ -593,7 +593,7 @@ func TestSSA_PodReconcile_RegularInitContainerRecordedAsError(t *testing.T) {
 	// The kubelet reports CPUs for the sidecar and the app container only.
 	r := createPodReconcilerWithEnvTest(t, cachedCl,
 		[]*podresourcesapi.PodResources{{
-			Name: "test-pod", Namespace: PowerNamespace,
+			Name: "test-pod", Namespace: testNamespace,
 			Containers: []*podresourcesapi.ContainerResources{
 				{Name: "sidecar", CpuIds: []int64{5}},
 				{Name: "app", CpuIds: []int64{6, 7}},
@@ -605,11 +605,11 @@ func TestSSA_PodReconcile_RegularInitContainerRecordedAsError(t *testing.T) {
 
 	// The regular init container must not fail the reconcile.
 	_, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: testNamespace},
 	})
 	require.NoError(t, err)
 
-	pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace}
+	pnsKey := client.ObjectKey{Name: fmt.Sprintf("%s-power-state", nodeName)}
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, pnsKey, pns))
 	require.NotNil(t, pns.Status.CPUPools)
@@ -671,7 +671,7 @@ func TestSSA_PodReconcile_TwoPodsMerge(t *testing.T) {
 
 	// --- Create pod-1 with two containers requesting different profiles. ---
 	pod1Obj := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Name: "pod-1", Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "pod-1", Namespace: testNamespace},
 		Spec: corev1.PodSpec{
 			NodeName: nodeName,
 			Containers: []corev1.Container{
@@ -718,11 +718,11 @@ func TestSSA_PodReconcile_TwoPodsMerge(t *testing.T) {
 		},
 	}
 	updatePodStatusAndWaitForCache(t, cl, cachedCl, ctx, pod1Obj)
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: "pod-1", Namespace: PowerNamespace}, pod1Obj))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: "pod-1", Namespace: testNamespace}, pod1Obj))
 
 	// --- Create pod-2 with a single container. ---
 	pod2Obj := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Name: "pod-2", Namespace: PowerNamespace},
+		ObjectMeta: metav1.ObjectMeta{Name: "pod-2", Namespace: testNamespace},
 		Spec: corev1.PodSpec{
 			NodeName: nodeName,
 			Containers: []corev1.Container{{
@@ -751,7 +751,7 @@ func TestSSA_PodReconcile_TwoPodsMerge(t *testing.T) {
 		},
 	}
 	updatePodStatusAndWaitForCache(t, cl, cachedCl, ctx, pod2Obj)
-	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: "pod-2", Namespace: PowerNamespace}, pod2Obj))
+	require.NoError(t, cl.Get(ctx, client.ObjectKey{Name: "pod-2", Namespace: testNamespace}, pod2Obj))
 
 	// Get the UIDs of the pods.
 	uid1 := string(pod1Obj.UID)
@@ -761,14 +761,14 @@ func TestSSA_PodReconcile_TwoPodsMerge(t *testing.T) {
 	r := createPodReconcilerWithEnvTest(t, cachedCl,
 		[]*podresourcesapi.PodResources{
 			{
-				Name: "pod-1", Namespace: PowerNamespace,
+				Name: "pod-1", Namespace: testNamespace,
 				Containers: []*podresourcesapi.ContainerResources{
 					{Name: "c1", CpuIds: []int64{1, 2}},
 					{Name: "c2", CpuIds: []int64{5, 6}},
 				},
 			},
 			{
-				Name: "pod-2", Namespace: PowerNamespace,
+				Name: "pod-2", Namespace: testNamespace,
 				Containers: []*podresourcesapi.ContainerResources{
 					{Name: "c3", CpuIds: []int64{3, 4}},
 				},
@@ -779,18 +779,18 @@ func TestSSA_PodReconcile_TwoPodsMerge(t *testing.T) {
 
 	// Reconcile both pods with the same reconciler.
 	_, err := r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "pod-1", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "pod-1", Namespace: testNamespace},
 	})
 	require.NoError(t, err)
 	_, err = r.Reconcile(ctx, reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "pod-2", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "pod-2", Namespace: testNamespace},
 	})
 	require.NoError(t, err)
 
 	// Verify both pods coexist in PowerNodeState via real SSA merge.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace,
+		Name: fmt.Sprintf("%s-power-state", nodeName),
 	}, pns))
 
 	require.NotNil(t, pns.Status.CPUPools)
@@ -845,7 +845,7 @@ func TestSSA_PodReconcile_NoDuplicateContainers(t *testing.T) {
 
 	pod := &corev1.Pod{
 		ObjectMeta: metav1.ObjectMeta{
-			Name: "test-pod", Namespace: PowerNamespace,
+			Name: "test-pod", Namespace: testNamespace,
 		},
 		Spec: corev1.PodSpec{
 			NodeName: nodeName,
@@ -879,7 +879,7 @@ func TestSSA_PodReconcile_NoDuplicateContainers(t *testing.T) {
 
 	r := createPodReconcilerWithEnvTest(t, cachedCl,
 		[]*podresourcesapi.PodResources{{
-			Name: "test-pod", Namespace: PowerNamespace,
+			Name: "test-pod", Namespace: testNamespace,
 			Containers: []*podresourcesapi.ContainerResources{{
 				Name: "perf-container", CpuIds: []int64{1, 5, 8},
 			}},
@@ -888,7 +888,7 @@ func TestSSA_PodReconcile_NoDuplicateContainers(t *testing.T) {
 	)
 
 	req := reconcile.Request{
-		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: PowerNamespace},
+		NamespacedName: client.ObjectKey{Name: "test-pod", Namespace: testNamespace},
 	}
 
 	// Reconcile the same pod twice.
@@ -901,7 +901,7 @@ func TestSSA_PodReconcile_NoDuplicateContainers(t *testing.T) {
 	// Verify PowerNodeState has exactly one entry with one container — no duplicates.
 	pns := &powerv1alpha1.PowerNodeState{}
 	require.NoError(t, cl.Get(ctx, client.ObjectKey{
-		Name: fmt.Sprintf("%s-power-state", nodeName), Namespace: PowerNamespace,
+		Name: fmt.Sprintf("%s-power-state", nodeName),
 	}, pns))
 
 	require.NotNil(t, pns.Status.CPUPools)
@@ -943,7 +943,7 @@ func TestSSA_ExclusivePoolFieldManagerOwnership(t *testing.T) {
 
 	// Both pods should coexist.
 	pns := &powerv1alpha1.PowerNodeState{}
-	err = cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns)
+	err = cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns)
 	require.NoError(t, err)
 
 	require.NotNil(t, pns.Status.CPUPools)
@@ -981,7 +981,7 @@ func TestSSA_ExclusivePoolPodRemovalPreservesOtherPods(t *testing.T) {
 
 	// Only pod 2 should remain.
 	pns := &powerv1alpha1.PowerNodeState{}
-	err = cl.Get(ctx, client.ObjectKey{Name: pnsName, Namespace: PowerNamespace}, pns)
+	err = cl.Get(ctx, client.ObjectKey{Name: pnsName}, pns)
 	require.NoError(t, err)
 
 	require.NotNil(t, pns.Status.CPUPools)

@@ -95,8 +95,7 @@ func TestPowerProfile_Reconcile_ExclusivePoolCreation(t *testing.T) {
 			name: "Exclusive pool creation",
 			powerprofile: &powerv1alpha1.PowerProfile{
 				ObjectMeta: metav1.ObjectMeta{
-					Name:      "performance",
-					Namespace: PowerNamespace,
+					Name: "performance",
 				},
 				Spec: powerv1alpha1.PowerProfileSpec{
 					PStates: powerv1alpha1.PStatesConfig{
@@ -119,8 +118,7 @@ func TestPowerProfile_Reconcile_ExclusivePoolCreation(t *testing.T) {
 			name: "Exclusive pool creation with cstates latency",
 			powerprofile: &powerv1alpha1.PowerProfile{
 				ObjectMeta: metav1.ObjectMeta{
-					Name:      "performance",
-					Namespace: PowerNamespace,
+					Name: "performance",
 				},
 				Spec: powerv1alpha1.PowerProfileSpec{
 					PStates: powerv1alpha1.PStatesConfig{
@@ -143,8 +141,7 @@ func TestPowerProfile_Reconcile_ExclusivePoolCreation(t *testing.T) {
 
 			req := reconcile.Request{
 				NamespacedName: client.ObjectKey{
-					Name:      tc.powerprofile.Name,
-					Namespace: PowerNamespace,
+					Name: tc.powerprofile.Name,
 				},
 			}
 
@@ -195,8 +192,7 @@ func TestPowerProfile_Reconcile_SharedPoolCreation(t *testing.T) {
 	clientObjs := []runtime.Object{
 		&powerv1alpha1.PowerProfile{
 			ObjectMeta: metav1.ObjectMeta{
-				Name:      "shared",
-				Namespace: PowerNamespace,
+				Name: "shared",
 			},
 			Spec: powerv1alpha1.PowerProfileSpec{
 				Shared: true,
@@ -243,8 +239,7 @@ func TestPowerProfile_Reconcile_SharedPoolCreation(t *testing.T) {
 	assert.Nil(t, err)
 	req := reconcile.Request{
 		NamespacedName: client.ObjectKey{
-			Name:      "shared",
-			Namespace: PowerNamespace,
+			Name: "shared",
 		},
 	}
 
@@ -267,8 +262,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileNotInLibrary(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -297,8 +291,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileNotInLibrary(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -327,8 +320,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileNotInLibrary(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "user-created",
-						Namespace: PowerNamespace,
+						Name: "user-created",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -367,8 +359,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileNotInLibrary(t *testing.T) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -408,8 +399,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileInLibrary(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -438,8 +428,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileInLibrary(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -468,8 +457,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileInLibrary(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "user-created",
-						Namespace: PowerNamespace,
+						Name: "user-created",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -509,8 +497,7 @@ func TestPowerProfile_Reconcile_NonPowerProfileInLibrary(t *testing.T) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -637,8 +624,7 @@ func TestPowerProfile_Reconcile_MaxMinFrequencyHandling(t *testing.T) {
 			clientObjs := []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      tc.profileName,
-						Namespace: PowerNamespace,
+						Name: tc.profileName,
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -673,8 +659,7 @@ func TestPowerProfile_Reconcile_MaxMinFrequencyHandling(t *testing.T) {
 
 			req := reconcile.Request{
 				NamespacedName: client.ObjectKey{
-					Name:      tc.profileName,
-					Namespace: PowerNamespace,
+					Name: tc.profileName,
 				},
 			}
 
@@ -779,8 +764,7 @@ func TestPowerProfile_Reconcile_MaxMinFrequencyValidationErrors(t *testing.T) {
 			clientObjs := []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      tc.profileName,
-						Namespace: PowerNamespace,
+						Name: tc.profileName,
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -815,8 +799,7 @@ func TestPowerProfile_Reconcile_MaxMinFrequencyValidationErrors(t *testing.T) {
 
 			req := reconcile.Request{
 				NamespacedName: client.ObjectKey{
-					Name:      tc.profileName,
-					Namespace: PowerNamespace,
+					Name: tc.profileName,
 				},
 			}
 
@@ -843,8 +826,7 @@ func TestPowerProfile_Reconcile_IncorrectEppValue(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "user-created",
-						Namespace: PowerNamespace,
+						Name: "user-created",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -874,8 +856,7 @@ func TestPowerProfile_Reconcile_IncorrectEppValue(t *testing.T) {
 
 			req := reconcile.Request{
 				NamespacedName: client.ObjectKey{
-					Name:      tc.profileName,
-					Namespace: PowerNamespace,
+					Name: tc.profileName,
 				},
 			}
 
@@ -887,8 +868,7 @@ func TestPowerProfile_Reconcile_IncorrectEppValue(t *testing.T) {
 			// Profile should still exist (controller doesn't delete it, just returns error)
 			profile := &powerv1alpha1.PowerProfile{}
 			err = r.Client.Get(context.TODO(), client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			}, profile)
 			assert.NoError(t, err, "profile should still exist after invalid EPP error")
 
@@ -910,8 +890,7 @@ func TestPowerProfile_Reconcile_SharedProfileDoesNotExistInLibrary(t *testing.T)
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "shared",
-						Namespace: PowerNamespace,
+						Name: "shared",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						Shared: true,
@@ -939,8 +918,7 @@ func TestPowerProfile_Reconcile_SharedProfileDoesNotExistInLibrary(t *testing.T)
 		r.PowerLibrary = host
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -1013,8 +991,7 @@ func TestPowerProfile_Reconcile_DeleteProfile(t *testing.T) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -1054,8 +1031,7 @@ func TestPowerProfile_Reconcile_AcpiDriver(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1084,8 +1060,7 @@ func TestPowerProfile_Reconcile_AcpiDriver(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1114,8 +1089,7 @@ func TestPowerProfile_Reconcile_AcpiDriver(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "user-created",
-						Namespace: PowerNamespace,
+						Name: "user-created",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1160,8 +1134,7 @@ func TestPowerProfile_Reconcile_AcpiDriver(t *testing.T) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -1226,8 +1199,7 @@ func TestPowerProfile_Reconcile_LibraryErrs(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1271,8 +1243,7 @@ func TestPowerProfile_Reconcile_LibraryErrs(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1368,8 +1339,7 @@ func TestPowerProfile_Reconcile_LibraryErrs(t *testing.T) {
 		assert.Nil(t, err)
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -1385,8 +1355,7 @@ func TestPowerProfile_Reconcile_LibraryErrs(t *testing.T) {
 	assert.Nil(t, err)
 	req := reconcile.Request{
 		NamespacedName: client.ObjectKey{
-			Name:      tc.profileName,
-			Namespace: PowerNamespace,
+			Name: tc.profileName,
 		},
 	}
 
@@ -1408,8 +1377,7 @@ func TestPowerProfile_Reconcile_FeatureNotSupportedErr(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "shared",
-						Namespace: PowerNamespace,
+						Name: "shared",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						Shared: true,
@@ -1438,8 +1406,7 @@ func TestPowerProfile_Reconcile_FeatureNotSupportedErr(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1486,8 +1453,7 @@ func TestPowerProfile_Reconcile_FeatureNotSupportedErr(t *testing.T) {
 		assert.Nil(t, err)
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 		_, err = r.Reconcile(context.TODO(), req)
@@ -1554,8 +1520,7 @@ func TestPowerProfile_Reconcile_ClientErrs(t *testing.T) {
 		assert.Nil(t, err)
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -1579,8 +1544,7 @@ func TestPowerProfile_Reconcile_UnsupportedGovernor(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "performance",
-						Namespace: PowerNamespace,
+						Name: "performance",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1610,8 +1574,7 @@ func TestPowerProfile_Reconcile_UnsupportedGovernor(t *testing.T) {
 			clientObjs: []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      "shared",
-						Namespace: PowerNamespace,
+						Name: "shared",
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						Shared: true,
@@ -1651,8 +1614,7 @@ func TestPowerProfile_Reconcile_UnsupportedGovernor(t *testing.T) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      tc.profileName,
-				Namespace: PowerNamespace,
+				Name: tc.profileName,
 			},
 		}
 
@@ -1660,20 +1622,6 @@ func TestPowerProfile_Reconcile_UnsupportedGovernor(t *testing.T) {
 		assert.ErrorContains(t, err, "not supported")
 	}
 
-}
-
-func TestPowerProfile_Wrong_Namespace(t *testing.T) {
-	r, err := createProfileReconcilerObject([]runtime.Object{})
-	assert.Nil(t, err)
-	req := reconcile.Request{
-		NamespacedName: client.ObjectKey{
-			Name:      "shared",
-			Namespace: "wrong-namespace",
-		},
-	}
-
-	_, err = r.Reconcile(context.TODO(), req)
-	assert.ErrorContains(t, err, "incorrect namespace")
 }
 
 // uses dummy sysfs so must be run in isolation from other fuzzers
@@ -1692,8 +1640,7 @@ func FuzzPowerProfileController(f *testing.F) {
 		clientObjs := []runtime.Object{
 			&powerv1alpha1.PowerProfile{
 				ObjectMeta: metav1.ObjectMeta{
-					Name:      prof,
-					Namespace: PowerNamespace,
+					Name: prof,
 				},
 				Spec: powerv1alpha1.PowerProfileSpec{
 					PStates: powerv1alpha1.PStatesConfig{
@@ -1726,16 +1673,14 @@ func FuzzPowerProfileController(f *testing.F) {
 
 		req := reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      prof,
-				Namespace: PowerNamespace,
+				Name: prof,
 			},
 		}
 
 		r.Reconcile(context.TODO(), req)
 		req = reconcile.Request{
 			NamespacedName: client.ObjectKey{
-				Name:      "not-found",
-				Namespace: PowerNamespace,
+				Name: "not-found",
 			},
 		}
 
@@ -1853,8 +1798,7 @@ func TestPowerProfile_Reconcile_ProfileUpdateAffectsAllPools(t *testing.T) {
 			clientObjs := []runtime.Object{
 				&powerv1alpha1.PowerProfile{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      tc.profileName,
-						Namespace: PowerNamespace,
+						Name: tc.profileName,
 					},
 					Spec: powerv1alpha1.PowerProfileSpec{
 						PStates: powerv1alpha1.PStatesConfig{
@@ -1934,8 +1878,7 @@ func TestPowerProfile_Reconcile_ProfileUpdateAffectsAllPools(t *testing.T) {
 
 			req := reconcile.Request{
 				NamespacedName: client.ObjectKey{
-					Name:      tc.profileName,
-					Namespace: PowerNamespace,
+					Name: tc.profileName,
 				},
 			}
 
@@ -2268,8 +2211,7 @@ func TestPowerProfile_Reconcile_NodeSelectorAndCapacity(t *testing.T) {
 			// Create PowerProfile
 			profile := &powerv1alpha1.PowerProfile{
 				ObjectMeta: metav1.ObjectMeta{
-					Name:      tc.profileName,
-					Namespace: PowerNamespace,
+					Name: tc.profileName,
 				},
 				Spec: powerv1alpha1.PowerProfileSpec{
 					PStates: powerv1alpha1.PStatesConfig{
@@ -2318,8 +2260,7 @@ func TestPowerProfile_Reconcile_NodeSelectorAndCapacity(t *testing.T) {
 
 			req := reconcile.Request{
 				NamespacedName: client.ObjectKey{
-					Name:      tc.profileName,
-					Namespace: PowerNamespace,
+					Name: tc.profileName,
 				},
 			}
 
@@ -2387,8 +2328,7 @@ func TestPowerProfile_Reconcile_NodeSelectorCleanup(t *testing.T) {
 
 	profile := &powerv1alpha1.PowerProfile{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      profileName,
-			Namespace: PowerNamespace,
+			Name: profileName,
 		},
 		Spec: powerv1alpha1.PowerProfileSpec{
 			NodeSelector: powerv1alpha1.NodeSelector{
@@ -2420,8 +2360,7 @@ func TestPowerProfile_Reconcile_NodeSelectorCleanup(t *testing.T) {
 
 	req := reconcile.Request{
 		NamespacedName: client.ObjectKey{
-			Name:      profileName,
-			Namespace: PowerNamespace,
+			Name: profileName,
 		},
 	}
 

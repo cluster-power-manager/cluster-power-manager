@@ -5,7 +5,6 @@ apiVersion: power.cluster-power-manager.github.io/v1alpha1
 kind: PowerProfile
 metadata:
  name: application-dpdk
- namespace: power-manager
 spec:
  # The CpuCapacity is used to set the maximum number of CPUs that can be used by the PowerProfile.
  cpuCapacity: 40

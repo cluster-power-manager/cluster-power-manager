@@ -2,8 +2,8 @@
 apiVersion: power.cluster-power-manager.github.io/v1alpha1
 kind: PowerConfig
 metadata:
-  name: {{ .Values.powerconfig.name }}
-  namespace: {{ .Values.powerconfig.namespace }}
+  # PowerConfig is a cluster-wide singleton; the CRD only accepts this name.
+  name: power-config
 spec:
   powerNodeSelector:
     {{ .Values.powerconfig.nodeselector.label }}: "{{  .Values.powerconfig.nodeselector.value  }}"

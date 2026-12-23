@@ -128,7 +128,7 @@ func TestPowerProfileValidatePowerNodeConfigReferences(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			v := &powerProfileValidator{Client: newFakeClient(tc.objs...), Namespace: testNamespace}
+			v := &powerProfileValidator{Client: newFakeClient(tc.objs...)}
 			err := v.validatePowerNodeConfigReferences(context.TODO(), tc.profile, tc.sharedOnly)
 			if tc.wantRef {
 				require.Error(t, err)
@@ -156,7 +156,7 @@ func TestPowerProfileValidatePodReferences(t *testing.T) {
 			name:    "pod requests extended resource - reject",
 			profile: testPowerProfile("performance", false),
 			pods: []*corev1.Pod{
-				rawTestPod("my-pod", testNamespace, corev1.ResourceList{
+				rawTestPod("my-pod", testPodNamespace, corev1.ResourceList{
 					corev1.ResourceCPU: *resource.NewQuantity(2, resource.DecimalSI),
 					corev1.ResourceName(extendedResourcePrefix + "performance"): *resource.NewQuantity(2, resource.DecimalSI),
 				}),
@@ -168,7 +168,7 @@ func TestPowerProfileValidatePodReferences(t *testing.T) {
 			name:    "pod requests different profile - allow delete",
 			profile: testPowerProfile("performance", false),
 			pods: []*corev1.Pod{
-				rawTestPod("my-pod", testNamespace, corev1.ResourceList{
+				rawTestPod("my-pod", testPodNamespace, corev1.ResourceList{
 					corev1.ResourceCPU: *resource.NewQuantity(2, resource.DecimalSI),
 					corev1.ResourceName(extendedResourcePrefix + "power-saving"): *resource.NewQuantity(2, resource.DecimalSI),
 				}),
@@ -179,7 +179,7 @@ func TestPowerProfileValidatePodReferences(t *testing.T) {
 			profile: testPowerProfile("performance", false),
 			pods: []*corev1.Pod{
 				func() *corev1.Pod {
-					p := rawTestPod("done-pod", testNamespace, corev1.ResourceList{
+					p := rawTestPod("done-pod", testPodNamespace, corev1.ResourceList{
 						corev1.ResourceName(extendedResourcePrefix + "performance"): *resource.NewQuantity(2, resource.DecimalSI),
 					})
 					p.Status.Phase = corev1.PodSucceeded
@@ -192,7 +192,7 @@ func TestPowerProfileValidatePodReferences(t *testing.T) {
 			profile: testPowerProfile("performance", false),
 			pods: []*corev1.Pod{
 				func() *corev1.Pod {
-					p := rawTestPod("failed-pod", testNamespace, corev1.ResourceList{
+					p := rawTestPod("failed-pod", testPodNamespace, corev1.ResourceList{
 						corev1.ResourceName(extendedResourcePrefix + "performance"): *resource.NewQuantity(2, resource.DecimalSI),
 					})
 					p.Status.Phase = corev1.PodFailed
@@ -204,7 +204,7 @@ func TestPowerProfileValidatePodReferences(t *testing.T) {
 			name:    "multiple pods reference profile",
 			profile: testPowerProfile("performance", false),
 			pods: []*corev1.Pod{
-				rawTestPod("pod-a", testNamespace, corev1.ResourceList{
+				rawTestPod("pod-a", testPodNamespace, corev1.ResourceList{
 					corev1.ResourceName(extendedResourcePrefix + "performance"): *resource.NewQuantity(2, resource.DecimalSI),
 				}),
 				rawTestPod("pod-b", "other-ns", corev1.ResourceList{
@@ -223,7 +223,7 @@ func TestPowerProfileValidatePodReferences(t *testing.T) {
 				cachedPods[i] = transform.TransformPodForManager(pod)
 			}
 
-			v := &powerProfileValidator{Client: newFakeClient(cachedPods...), Namespace: testNamespace}
+			v := &powerProfileValidator{Client: newFakeClient(cachedPods...)}
 			err := v.validatePodReferences(context.TODO(), tc.profile)
 			if tc.wantRef {
 				require.Error(t, err)
